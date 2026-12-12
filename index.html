@@ -67,4 +67,323 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Cairo
 #cv{width:100%;height:100%;display:block}
 .flash{position:absolute;inset-inline:10px;top:10px;padding:8px 12px;border-radius:10px;font-weight:800;font-size:15px;text-align:center;opacity:0;transform:translateY(-10px);transition:.4s}
 .flash.show{opacity:1;transform:none}
-.flash.b{background:var(--up);color:#04140d}.flash.s{background:var(--dn);c
+.flash.b{background:var(--up);color:#04140d}.flash.s{background:var(--dn);color:#fff}.flash.g{background:var(--gd);color:#04140d}
+.demo{position:absolute;bottom:6px;inset-inline-start:8px;font-size:12px;color:var(--gd);display:none}
+</style>
+<section class="chart box"><canvas id="cv" dir="ltr"></canvas><div class="flash" id="fl"></div><p class="demo" id="dm">بيانات تجريبية للاختبار، ليست أسعاراً حقيقية</p></section>
+
+<style>
+.host{display:grid;grid-template-columns:88px 1fr;gap:8px;align-items:center;padding:6px 10px}
+.host svg{width:88px;height:100px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.mouth{transform-box:fill-box;transform-origin:center}
+.talk .mouth{animation:tk .16s infinite alternate}
+@keyframes tk{to{transform:scaleY(3.4)}}
+.eyes{transform-box:fill-box;transform-origin:center;animation:bl 4.5s infinite}
+@keyframes bl{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+.talk .glow{opacity:1}.glow{opacity:.25;transition:.2s}
+.bub b{color:var(--gd);font-size:13px}
+.bub p{font-size:clamp(15px,4.3vw,18px);font-weight:600;line-height:1.5;min-height:3em}
+</style>
+<section class="host box">
+  <svg viewBox="0 0 120 150" aria-label="حكيم">
+    <ellipse cx="60" cy="146" rx="34" ry="4" fill="#000" opacity=".4"/>
+    <rect x="20" y="96" width="14" height="32" rx="7" fill="#17392c"/>
+    <rect x="86" y="96" width="14" height="32" rx="7" fill="#17392c"/>
+    <rect x="32" y="88" width="56" height="52" rx="16" fill="#1f4a3a" stroke="#f2c14e" stroke-width="2"/>
+    <circle cx="60" cy="112" r="11" fill="#0b1f18"/>
+    <text x="60" y="117" font-size="14" font-weight="800" text-anchor="middle" fill="#f2c14e" font-family="Arial">₿</text>
+    <path d="M96 34Q120 52 110 92Q100 74 90 46Z" fill="#2440a3"/>
+    <rect x="22" y="26" width="76" height="64" rx="26" fill="#e9efe9"/>
+    <rect x="30" y="44" width="60" height="36" rx="14" fill="#0b1f18"/>
+    <rect class="glow" x="30" y="44" width="60" height="36" rx="14" fill="#2ee59d" opacity=".25" style="mix-blend-mode:screen;fill-opacity:.12"/>
+    <g class="eyes"><rect x="42" y="52" width="10" height="13" rx="5" fill="#2ee59d"/><rect x="68" y="52" width="10" height="13" rx="5" fill="#2ee59d"/></g>
+    <rect class="mouth" x="51" y="70" width="18" height="3" rx="1.5" fill="#2ee59d"/>
+    <path d="M17 42Q18 6 60 6Q102 6 103 42Q60 26 17 42Z" fill="#2d4fbf"/>
+    <path d="M22 30Q60 16 98 30M20 37Q60 22 100 37" stroke="#4a6be0" stroke-width="3" fill="none"/>
+  </svg>
+  <div class="bub"><b>حكيم</b><p id="sb">مرحباً بكم… البث يبدأ بعد قليل.</p></div>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12.5px}
+.grid .box{padding:6px 8px}
+.grid h3{font-size:12.5px;color:var(--mu);font-weight:600;margin-bottom:2px}
+.r{display:flex;justify-content:space-between;gap:4px;border-radius:5px;padding:0 4px;line-height:1.6}
+.r.b{color:var(--up)}.r.s{color:var(--dn)}
+.r.big.b{background:var(--up);color:#04140d}.r.big.s{background:var(--dn);color:#fff}
+.imb{display:flex;height:5px;border-radius:3px;overflow:hidden;margin:4px 0}
+.liq{grid-column:1/-1;display:flex;gap:10px;align-items:center}
+.liq span{flex:1}
+</style>
+<section class="grid">
+  <div class="box"><h3>جدران الأوامر</h3><div id="wl"></div><div class="imb"><div id="ib" style="background:var(--up);width:50%"></div><div style="background:var(--dn);flex:1"></div></div><div class="r"><span id="ibt">الشراء 50%</span><span id="ist">البيع 50%</span></div></div>
+  <div class="box"><h3>الصفقات الكبيرة</h3><div id="tr"></div></div>
+  <div class="box liq"><h3>التصفيات (آخر 5 دقائق)</h3><span style="color:var(--up)" id="lql">شراء</span><span style="color:var(--dn)" id="lqs">بيع</span></div>
+</section>
+
+<style>
+.tick{overflow:hidden;white-space:nowrap;font-size:13px;direction:ltr;border-top:1px solid var(--ln);padding-top:4px}
+.tick div{display:inline-block;animation:mq 40s linear infinite}
+.tick em{font-style:normal;margin-right:22px}
+@keyframes mq{to{transform:translateX(-50%)}}
+.disc{color:var(--mu);font-size:11.5px;text-align:center;direction:rtl}
+</style>
+<footer><div class="tick"><div id="tk">ETH · SOL · BNB · XRP · DOGE</div></div><p class="disc">محتوى تعليمي وترفيهي — ليس نصيحة مالية</p></footer>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(6,21,15,.96);display:grid;place-content:center;gap:14px;text-align:center;padding:24px;z-index:9}
+.ov h1{font-size:30px;line-height:1.15;font-weight:800}
+.ov p{color:var(--mu);max-width:30em}
+.ov button{font:800 20px Cairo,sans-serif;background:var(--gd);color:#04140d;border:0;border-radius:14px;padding:14px 28px;min-height:54px;cursor:pointer}
+.ov button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#vs{font-size:14px}
+</style>
+<div class="ov" id="ov">
+  <h1>بث كريبتو حسانية</h1>
+  <p>اضغط «ابدأ البث» ثم ابدأ البث المباشر بمشاركة الشاشة في تيك توك. يبقى الهاتف مضاءً ويتكلم حكيم بالعربية الفصحى.</p>
+  <p id="vs">جارٍ البحث عن صوت عربي…</p>
+  <button id="go">ابدأ البث</button>
+</div>
+
+<script>
+{
+const $=s=>document.getElementById(s);
+const DEMO=location.hash==='#demo';
+const ALTS=['ETH','SOL','BNB','XRP','DOGE','ADA','TON','LINK'];
+const WHALE=5,LIQ_MIN=150000;
+const S={price:0,prev:0,chg:0,candles:[],b:[],a:[],trades:[],call:null,rec:{h:0,t:0,n:0},liqs:[],liqWin:[],alts:{},started:false,t0:0,lastSpeak:0,lastWhale:0,lastLvl:0,lastLvlT:0,fi:0};
+try{const r=JSON.parse(localStorage.getItem('kh_rec'));if(r&&r.t>=0)S.rec=r}catch(e){}
+const save=()=>{try{localStorage.setItem('kh_rec',JSON.stringify(S.rec))}catch(e){}};
+const fmt=(n,d=0)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd=v=>v>=1e6?'$'+(v/1e6).toFixed(2)+'M':'$'+fmt(v/1e3,0)+'K';
+
+/* ---------- الصوت ---------- */
+let voice=null,talking=false,tok=0;const Q=[];
+function pickVoice(){
+  const vs=('speechSynthesis' in window)?speechSynthesis.getVoices().filter(v=>/^ar/i.test(v.lang)):[];
+  voice=vs.find(v=>/SA/i.test(v.lang))||vs[0]||null;
+  $('vs').textContent=voice?('الصوت: '+voice.name+' ('+voice.lang+')'):'لم يُعثر على صوت عربي. ثبّته من: الإعدادات ← تحويل النص إلى كلام ← محرك Google ← العربية.';
+}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(t,pri=1){
+  if(!S.started)return;
+  if(pri===0&&(talking||Q.length))return;
+  if(pri===1&&Q.length>=2)return;
+  if(pri>=2)Q.unshift(t);else Q.push(t);
+  next();
+}
+function next(){
+  if(talking||!Q.length)return;
+  const t=Q.shift(),my=++tok;talking=true;S.lastSpeak=Date.now();$('sb').textContent=t;
+  const end=()=>{if(my!==tok||!talking)return;talking=false;document.body.classList.remove('talk');S.lastSpeak=Date.now();setTimeout(next,700)};
+  document.body.classList.add('talk');
+  if(!voice){setTimeout(end,1500+t.length*65);return}
+  const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=1;u.pitch=.9;
+  u.onend=end;u.onerror=end;speechSynthesis.speak(u);
+  setTimeout(()=>{if(my===tok&&talking&&!speechSynthesis.speaking)end()},4000);
+  setTimeout(end,25000);
+}
+
+/* ---------- العرض ---------- */
+let flT;
+function flash(txt,cls){const f=$('fl');f.textContent=txt;f.className='flash show '+cls;clearTimeout(flT);flT=setTimeout(()=>f.className='flash',4500)}
+function renderTop(){
+  const p=S.price;if(!p)return;
+  $('pr').textContent=fmt(p,1);$('pr').style.color=p>=S.prev?'var(--up)':'var(--dn)';
+  $('ch').textContent='BTC  '+(S.chg>=0?'+':'')+S.chg.toFixed(2)+'%';$('ch').style.color=S.chg>=0?'var(--up)':'var(--dn)';
+}
+function renderCall(){
+  const c=S.call;
+  $('rc').textContent=S.rec.h+' / '+S.rec.t;
+  if(!c){$('cn').textContent='بانتظار التحدي التالي';return}
+  const el=Math.floor((Date.now()-c.t)/1000);
+  $('cn').textContent='التحدي رقم '+c.n+' · '+Math.floor(el/60)+':'+String(el%60).padStart(2,'0');
+  $('cu').textContent='⬆ '+fmt(c.up);$('cd').textContent='⬇ '+fmt(c.dn);
+  $('pu').textContent=c.pu+'%';$('pd').textContent=(100-c.pu)+'%';$('bu').style.width=c.pu+'%';
+  $('su').classList.toggle('fav',c.pu>=50);$('sn').classList.toggle('fav',c.pu<50);
+}
+function renderBook(){
+  const top=(arr)=>[...arr].sort((x,y)=>y[1]-x[1]).slice(0,2);
+  const rows=[...top(S.a).map(x=>['s','بيع',x]),...top(S.b).map(x=>['b','شراء',x])];
+  $('wl').innerHTML=rows.map(([c,l,x])=>`<div class="r ${c}"><span>${l} <span class="n">${x[1].toFixed(1)}</span></span><span class="n">${fmt(x[0])}</span></div>`).join('');
+  const bv=S.b.reduce((s,x)=>s+x[1],0),av=S.a.reduce((s,x)=>s+x[1],0),pb=bv+av?Math.round(bv/(bv+av)*100):50;
+  $('ib').style.width=pb+'%';$('ibt').innerHTML='الشراء <span class="n">'+pb+'%</span>';$('ist').innerHTML='البيع <span class="n">'+(100-pb)+'%</span>';
+}
+function renderTrades(){
+  $('tr').innerHTML=S.trades.slice(0,5).map(t=>`<div class="r ${t.buy?'b':'s'}${t.q>=WHALE?' big':''}"><span class="n">${t.q.toFixed(2)}</span><span class="n">${fmt(t.p)}</span></div>`).join('');
+}
+function renderLiq(){
+  const now=Date.now();S.liqs=S.liqs.filter(l=>now-l.T<300000);
+  let L=0,Sh=0;S.liqs.forEach(l=>l.long?L+=l.v:Sh+=l.v);
+  $('lql').innerHTML='شراء <span class="n">'+usd(L)+'</span>';$('lqs').innerHTML='بيع <span class="n">'+usd(Sh)+'</span>';
+}
+function renderAlts(){
+  const h=ALTS.filter(a=>S.alts[a]).map(a=>{const x=S.alts[a];return `<em style="color:${x.p>=0?'var(--up)':'var(--dn)'}">${a} ${x.c<1?x.c.toFixed(4):fmt(x.c,2)} ${x.p>=0?'+':''}${x.p.toFixed(2)}%</em>`}).join('');
+  if(h)$('tk').innerHTML=h+h;
+}
+
+/* ---------- الشارت ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');let dirty=true;
+const niceStep=x=>{const p=10**Math.floor(Math.log10(x)),n=x/p;return (n<1.5?1:n<3?2:n<7?5:10)*p};
+function paint(){
+  const w=cv.clientWidth,h=cv.clientHeight,r=devicePixelRatio||1;
+  if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}
+  cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,w,h);
+  const cs=S.candles;if(cs.length<2)return;
+  const R=64,cw=(w-R)/cs.length,c=S.call;
+  let lo=Math.min(...cs.map(k=>k.l)),hi=Math.max(...cs.map(k=>k.h));
+  if(c){lo=Math.min(lo,c.dn);hi=Math.max(hi,c.up)}
+  const m=(hi-lo)*.1||1;lo-=m;hi+=m;
+  const Y=v=>h-(v-lo)/(hi-lo)*h;
+  cx.font='11px Cairo,sans-serif';cx.textAlign='left';cx.lineWidth=1;
+  const st=niceStep((hi-lo)/5);
+  for(let v=Math.ceil(lo/st)*st;v<hi;v+=st){const y=Y(v);cx.strokeStyle='rgba(234,244,238,.07)';cx.beginPath();cx.moveTo(0,y);cx.lineTo(w-R,y);cx.stroke();const near=[S.price,...(c?[c.up,c.dn]:[])].some(q=>Math.abs(Y(q)-y)<16);if(!near){cx.fillStyle='rgba(234,244,238,.45)';cx.fillText(fmt(v),w-R+6,y+4)}}
+  const band=(v,col)=>{const y=Y(v);cx.fillStyle=col+'22';cx.fillRect(0,y-7,w-R,14);cx.setLineDash([6,5]);cx.strokeStyle=col;cx.beginPath();cx.moveTo(0,y);cx.lineTo(w-R,y);cx.stroke();cx.setLineDash([]);cx.fillStyle=col;cx.fillRect(w-R+2,y-9,R-4,18);cx.fillStyle='#04140d';cx.fillText(fmt(v),w-R+6,y+4)};
+  if(c){band(c.up,'#2ee59d');band(c.dn,'#ff4d5e')}
+  cs.forEach((k,i)=>{const x=i*cw+cw/2,col=k.c>=k.o?'#2ee59d':'#ff4d5e';cx.strokeStyle=cx.fillStyle=col;cx.beginPath();cx.moveTo(x,Y(k.h));cx.lineTo(x,Y(k.l));cx.stroke();const y1=Y(Math.max(k.o,k.c)),y2=Y(Math.min(k.o,k.c));cx.fillRect(x-cw*.35,y1,Math.max(1,cw*.7),Math.max(1,y2-y1))});
+  const py=Y(S.price);cx.setLineDash([3,3]);cx.strokeStyle='#f2c14e';cx.beginPath();cx.moveTo(0,py);cx.lineTo(w-R,py);cx.stroke();cx.setLineDash([]);
+  cx.fillStyle='#f2c14e';cx.fillRect(w-R+2,py-10,R-4,20);cx.fillStyle='#04140d';cx.font='bold 11px Cairo,sans-serif';cx.fillText(fmt(S.price),w-R+6,py+4);
+}
+function loop(){if(dirty){dirty=false;paint()}requestAnimationFrame(loop)}
+const ro=new ResizeObserver(()=>dirty=true);ro.observe(cv);loop();
+
+/* ---------- منطق التحدي ---------- */
+function newCall(){
+  const cs=S.candles.slice(-30);if(cs.length<10||!S.price){setTimeout(newCall,5000);return}
+  const ar=cs.reduce((s,k)=>s+k.h-k.l,0)/cs.length,d=Math.max(ar*2.2,S.price*.001),p=S.price;
+  const up=Math.round((p+d)/5)*5,dn=Math.round((p-d)/5)*5;
+  const bv=S.b.reduce((s,x)=>s+x[1],0),av=S.a.reduce((s,x)=>s+x[1],0),imb=bv+av?(bv-av)/(bv+av):0;
+  const l6=S.candles.slice(-6),mom=Math.max(-1,Math.min(1,(l6.at(-1).c-l6[0].c)/(ar*3)));
+  const pu=Math.round(Math.min(82,Math.max(18,50+imb*25+mom*15)));
+  S.rec.n++;save();S.call={n:S.rec.n,p,up,dn,pu,t:Date.now()};renderCall();dirty=true;
+  const fav=pu>=50?up:dn,fp=Math.max(pu,100-pu);
+  say(`التحدي رقم ${S.call.n}. السعر الآن ${Math.round(p)} دولار. أيُّ المستويين سيُضرب أولاً: ${up} أم ${dn}؟ يميل تقديري إلى ${fav} بنسبة ${fp} بالمئة. اكتبوا توقعاتكم في التعليقات.`,2);
+}
+function checkCall(p){
+  const c=S.call;if(!c)return;
+  const side=p>=c.up?'up':p<=c.dn?'dn':null;
+  if(!side){if(Date.now()-c.t>20*60000){S.call=null;renderCall();$('lr').textContent='التحدي '+c.n+': انتهت المهلة';say(`انتهت مهلة التحدي رقم ${c.n} دون أن يُضرب أيٌّ من المستويين، فلن يُحسب في السجل.`,2);setTimeout(newCall,8000)}return}
+  const ok=(side==='up')===(c.pu>=50);S.rec.t++;if(ok)S.rec.h++;save();S.call=null;renderCall();dirty=true;
+  const lv=side==='up'?c.up:c.dn;
+  $('lr').textContent='التحدي '+c.n+': ضُرب '+fmt(lv)+' أولاً — '+(ok?'إصابة':'خطأ');
+  flash((side==='up'?'⬆ ':'⬇ ')+fmt(lv)+' — '+(ok?'أصاب التقدير':'أخطأ التقدير'),ok?'g':'s');
+  say(`انتهى التحدي رقم ${c.n}: ضرب السعر مستوى ${lv} أولاً. ${ok?'أصاب التقدير.':'أخطأ التقدير هذه المرة.'} السجل الآن ${S.rec.h} إصابة من ${S.rec.t}.`,2);
+  setTimeout(newCall,12000);
+}
+
+/* ---------- الأحداث ---------- */
+function onPrice(p){
+  S.prev=S.price||p;S.price=p;renderTop();checkCall(p);dirty=true;
+  const lvl=Math.floor(p/500)*500;
+  if(S.lastLvl&&lvl!==S.lastLvl&&Date.now()-S.lastLvlT>90000){
+    const upw=lvl>S.lastLvl;S.lastLvlT=Date.now();
+    say(`${upw?'صعد':'هبط'} البيتكوين ${upw?'فوق':'تحت'} مستوى ${upw?lvl:S.lastLvl} دولار.`);
+    flash((upw?'⬆ فوق ':'⬇ تحت ')+fmt(upw?lvl:S.lastLvl),upw?'b':'s');
+  }
+  S.lastLvl=lvl;
+}
+function onCandle(k){const L=S.candles.at(-1);if(L&&L.t===k.t)S.candles[S.candles.length-1]=k;else{S.candles.push(k);if(S.candles.length>90)S.candles.shift()}onPrice(k.c)}
+function onTrade(p,q,buy,T){
+  if(q<.3)return;
+  S.trades.unshift({p,q,buy,T});S.trades.length=Math.min(S.trades.length,8);renderTrades();
+  if(q>=WHALE&&Date.now()-S.lastWhale>25000){S.lastWhale=Date.now();
+    flash(`🐋 حوت ${buy?'يشتري':'يبيع'} ${q.toFixed(1)} BTC`,buy?'b':'s');
+    say(`صفقة حوت على باينانس: ${buy?'شراء':'بيع'} ${q.toFixed(1)} بيتكوين، بقيمة تقارب ${(q*p/1e6).toFixed(1)} مليون دولار.`);}
+}
+function onLiq(o){
+  const v=(+o.q)*(+o.ap||+o.p),long=o.S==='SELL';
+  S.liqs.push({v,long,T:Date.now()});S.liqWin.push({v,long});renderLiq();
+}
+setInterval(()=>{
+  const L=S.liqWin.filter(x=>x.long).reduce((s,x)=>s+x.v,0),Sh=S.liqWin.filter(x=>!x.long).reduce((s,x)=>s+x.v,0);S.liqWin=[];
+  const t=L+Sh;if(t>=LIQ_MIN){const lg=L>=Sh;
+    flash(`⚡ تصفيات ${usd(t)} — مراكز ${lg?'شراء':'بيع'}`,lg?'s':'b');
+    say(`موجة تصفيات: أُغلقت مراكز ${lg?'شراء':'بيع'} بالقوة بقيمة تقارب ${t>=1e6?(t/1e6).toFixed(1)+' مليون':Math.round(t/1000)+' ألف'} دولار خلال ثوانٍ.`)}
+  renderLiq();
+},10000);
+
+/* ---------- كلام في أوقات الهدوء ---------- */
+const FACTS=[
+ ()=>`السعر الحالي للبيتكوين ${Math.round(S.price)} دولار، ${S.chg>=0?'بارتفاع':'بانخفاض'} ${Math.abs(S.chg).toFixed(1)} بالمئة خلال أربع وعشرين ساعة.`,
+ 'تذكير: ما نعرضه هنا تعليمٌ وترفيه، وليس نصيحةً مالية. لا تستثمر إلا ما تستطيع تحمّل خسارته.',
+ 'معلومة: الحدّ الأقصى لعدد البيتكوين واحدٌ وعشرون مليوناً، ولن يُصدَر أكثر من ذلك أبداً.',
+ 'التصفية تعني أن المنصة أغلقت مركز متداولٍ يستخدم الرافعة المالية بالقوة، لأن خسارته استهلكت الهامش.',
+ ()=>{const c=S.call;return c?`ما زال التحدي رقم ${c.n} قائماً: ${c.up} في الأعلى، و${c.dn} في الأسفل. ما توقعكم؟`:'اكتبوا في التعليقات: صعودٌ أم هبوط؟'},
+ 'جدار الأوامر كميةٌ كبيرة من أوامر الشراء أو البيع عند سعرٍ واحد، وقد يُبطئ حركة السعر عنده.',
+ 'الرافعة المالية تضاعف الربح والخسارة معاً، فابدأ دائماً بحجمٍ صغير.',
+ 'أصغر وحدةٍ في البيتكوين تُسمّى ساتوشي، وهي جزءٌ من مئة مليون من البيتكوين.',
+ 'تابعوا قناة كريبتو حسانية ليصلكم إشعارٌ عند كل بثٍّ جديد.',
+ 'وقف الخسارة أمرٌ يغلق صفقتك تلقائياً عند سعرٍ تحدده مسبقاً، وهو من أهم أدوات إدارة المخاطر.',
+ 'لا تشارك عبارة الاسترداد لمحفظتك مع أي أحد، فمن يملكها يملك أموالك.',
+ 'في قائمة الصفقات، اللون الأخضر شراءٌ بسعر السوق، والأحمر بيعٌ بسعر السوق.',
+ 'التنصيف يخفّض مكافأة تعدين البيتكوين إلى النصف تقريباً كل أربع سنوات.'
+];
+setInterval(()=>{
+  if(S.started){const e=Math.floor((Date.now()-S.t0)/1000);$('tm').textContent=String(Math.floor(e/60)).padStart(2,'0')+':'+String(e%60).padStart(2,'0')}
+  renderCall();
+  if(S.started&&S.price&&!talking&&Date.now()-S.lastSpeak>70000){const f=FACTS[S.fi++%FACTS.length];say(typeof f==='function'?f():f,0)}
+},1000);
+
+/* ---------- الاتصال ببينانس ---------- */
+function net(ok,txt){$('net').classList.toggle('on',ok);$('nt').textContent=txt}
+async function loadK(){
+  for(const h of['https://api.binance.com','https://data-api.binance.vision']){
+    try{const r=await fetch(h+'/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=80');if(!r.ok)continue;
+      const a=await r.json();S.candles=a.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]}));onPrice(S.candles.at(-1).c);return}catch(e){}
+  }
+}
+const HOSTS=['wss://stream.binance.com:9443','wss://data-stream.binance.vision'];let hi=0;
+const STREAMS=['btcusdt@kline_1m','btcusdt@aggTrade','btcusdt@depth20@1000ms','btcusdt@ticker',...ALTS.map(a=>a.toLowerCase()+'usdt@miniTicker')].join('/');
+function spot(){
+  let got=false,ws;
+  try{ws=new WebSocket(HOSTS[hi%2]+'/stream?streams='+STREAMS)}catch(e){hi++;setTimeout(spot,3000);return}
+  ws.onmessage=e=>{if(!got){got=true;net(true,'متصل ببيانات باينانس')}
+    const m=JSON.parse(e.data),s=m.stream,d=m.data;
+    if(s.endsWith('@kline_1m')){const k=d.k;onCandle({t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c})}
+    else if(s.endsWith('@aggTrade'))onTrade(+d.p,+d.q,!d.m,d.T);
+    else if(s.includes('@depth20')){S.b=d.bids.map(x=>[+x[0],+x[1]]);S.a=d.asks.map(x=>[+x[0],+x[1]]);renderBook()}
+    else if(s==='btcusdt@ticker'){S.chg=+d.P;renderTop()}
+    else if(s.endsWith('@miniTicker')){S.alts[d.s.replace('USDT','')]={c:+d.c,p:(d.c-d.o)/d.o*100}}
+  };
+  ws.onclose=()=>{net(false,'انقطع الاتصال، إعادة المحاولة…');if(!got)hi++;setTimeout(spot,3000)};
+}
+function fut(){
+  let ws;try{ws=new WebSocket('wss://fstream.binance.com/ws/btcusdt@forceOrder')}catch(e){return}
+  ws.onmessage=e=>{try{onLiq(JSON.parse(e.data).o)}catch(x){}};
+  ws.onclose=()=>setTimeout(fut,8000);
+}
+setInterval(renderAlts,4000);
+
+/* ---------- وضع تجريبي ---------- */
+function demo(){
+  $('dm').style.display='block';net(true,'وضع تجريبي');
+  let p=48000,t=Date.now()-80*60000;
+  for(let i=0;i<80;i++){const o=p;p+=(Math.random()-.5)*90;S.candles.push({t,o,h:Math.max(o,p)+Math.random()*30,l:Math.min(o,p)-Math.random()*30,c:p});t+=60000}
+  onPrice(p);S.chg=1.8;
+  ALTS.forEach((a,i)=>S.alts[a]={c:[1475,58.1,452,.78,.048,.126,2.1,7.2][i],p:(Math.random()-.4)*6});
+  setInterval(()=>{
+    const L=S.candles.at(-1);let np=S.price+(Math.random()-.48)*25;
+    const k=Date.now()-L.t>20000?{t:Date.now(),o:S.price,h:Math.max(S.price,np),l:Math.min(S.price,np),c:np}:{...L,h:Math.max(L.h,np),l:Math.min(L.l,np),c:np};
+    onCandle(k);
+    S.b=Array.from({length:20},(_,i)=>[np-i*5-2,Math.random()*(i%7?3:20)]);S.a=Array.from({length:20},(_,i)=>[np+i*5+2,Math.random()*(i%6?3:18)]);renderBook();
+    if(Math.random()<.5)onTrade(np,Math.random()<.04?6+Math.random()*8:.3+Math.random()*2,Math.random()<.5,Date.now());
+    if(Math.random()<.08)onLiq({q:2+Math.random()*4,ap:np,S:Math.random()<.5?'SELL':'BUY'});
+  },700);
+}
+
+/* ---------- البدء ---------- */
+if(DEMO)demo();else{loadK();spot();fut()}
+$('go').addEventListener('click',async()=>{
+  S.started=true;S.t0=Date.now();$('ov').style.display='none';
+  try{await document.documentElement.requestFullscreen()}catch(e){}
+  try{if(navigator.wakeLock){let wl=await navigator.wakeLock.request('screen');document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible')try{wl=await navigator.wakeLock.request('screen')}catch(e){}})}}catch(e){}
+  try{speechSynthesis.cancel()}catch(e){}
+  say('أهلاً وسهلاً بكم في البث المباشر لقناة كريبتو حسانية. معكم حكيم، نتابع معاً سوق البيتكوين لحظةً بلحظة. تذكّروا أن هذا محتوى تعليمي، وليس نصيحةً مالية.',2);
+  setTimeout(newCall,9000);
+});
+}
+</script>
+</body>
+</html>
