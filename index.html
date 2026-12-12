@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>بث كريبتو حسانية المباشر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06150f;--pn:#0d2219;--ln:#1c3b2e;--ink:#eaf4ee;--mu:#8fb3a2;--gd:#f2c14e;--up:#2ee59d;--dn:#ff4d5e;--tb:#2d4fbf}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Cairo,Tahoma,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+.n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.app{height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto auto;gap:6px;padding:max(8px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom))}
+.box{background:var(--pn);border:1px solid var(--ln);border-radius:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+.top{display:flex;align-items:center;gap:8px;padding:8px 10px}
+.brand{font-weight:800;font-size:17px;line-height:1.1}
+.brand small{display:block;font-weight:400;font-size:12px;color:var(--mu)}
+.live{background:var(--dn);color:#fff;font-weight:800;font-size:12px;border-radius:6px;padding:1px 7px;animation:pl 1.4s infinite}
+@keyframes pl{50%{opacity:.55}}
+.px{margin-inline-start:auto;text-align:end}
+.px b{display:block;font-size:clamp(26px,8vw,40px);font-weight:800;line-height:1}
+.px span{font-size:13px;font-weight:600}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mu);margin-inline-end:4px}
+.on .dot{background:var(--up)}
+</style>
+<header class="top box">
+  <div>
+    <div class="brand">كريبتو حسانية <span class="live">مباشر</span><small id="net"><span class="dot"></span><span id="nt">جارٍ الاتصال…</span> · <span class="n" id="tm">00:00</span></small></div>
+  </div>
+  <div class="px"><b class="n" id="pr">—</b><span class="n" id="ch">BTC/USDT</span></div>
+</header>
+
+<style>
+.call{padding:8px 10px}
+.call h2{font-size:14px;font-weight:600;color:var(--gd);display:flex;gap:6px}
+.call h2 span{margin-inline-start:auto;color:var(--mu);font-weight:400}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.sd{border-radius:9px;padding:4px 8px;display:flex;justify-content:space-between;align-items:baseline;border:1px solid transparent}
+.sd b{font-size:20px;font-weight:800}
+.sd i{font-style:normal;font-size:20px;font-weight:800}
+.su{background:rgba(46,229,157,.1);color:var(--up)}.sn{background:rgba(255,77,94,.1);color:var(--dn)}
+.fav{border-color:currentColor}
+.bar{height:6px;border-radius:3px;background:var(--dn);margin-top:6px;overflow:hidden}
+.bar div{height:100%;background:var(--up);transition:width .6s}
+.res{font-size:13px;color:var(--mu);margin-top:3px}
+</style>
+<section class="call box">
+  <h2>أيّ سعر يُضرب أولاً؟ <span id="cn">التحدي —</span></h2>
+  <div class="sides">
+    <div class="sd su" id="su"><b class="n" id="cu">—</b><i class="n" id="pu">—</i></div>
+    <div class="sd sn" id="sn"><b class="n" id="cd">—</b><i class="n" id="pd">—</i></div>
+  </div>
+  <div class="bar"><div id="bu" style="width:50%"></div></div>
+  <p class="res" id="rs">السجل: <span class="n" id="rc">0 / 0</span> · <span id="lr">بانتظار أول تحدٍّ</span></p>
+</section>
+
+<style>
+.chart{position:relative;overflow:hidden}
+#cv{width:100%;height:100%;display:block}
+.flash{position:absolute;inset-inline:10px;top:10px;padding:8px 12px;border-radius:10px;font-weight:800;font-size:15px;text-align:center;opacity:0;transform:translateY(-10px);transition:.4s}
+.flash.show{opacity:1;transform:none}
+.flash.b{background:var(--up);color:#04140d}.flash.s{background:var(--dn);c
