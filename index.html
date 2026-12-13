@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بث كريبتو حسانية المباشر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -139,11 +140,13 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Cairo
 .ov button{font:800 20px Cairo,sans-serif;background:var(--gd);color:#04140d;border:0;border-radius:14px;padding:14px 28px;min-height:54px;cursor:pointer}
 .ov button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #vs{font-size:14px}
+.vsel{color:var(--ink)}.vsel select{font:600 16px Cairo,sans-serif;padding:8px 10px;border-radius:10px;background:var(--pn);color:var(--ink);border:1px solid var(--ln);min-height:44px}
 </style>
 <div class="ov" id="ov">
   <h1>بث كريبتو حسانية</h1>
   <p>اضغط «ابدأ البث» ثم ابدأ البث المباشر بمشاركة الشاشة في تيك توك. يبقى الهاتف مضاءً ويتكلم حكيم بالعربية الفصحى.</p>
   <p id="vs">جارٍ البحث عن صوت عربي…</p>
+  <label class="vsel">الصوت: <select id="eng"><option value="auto">تلقائي</option><option value="google">صوت Google (إنترنت)</option><option value="browser">صوت الجهاز</option><option value="off">بدون صوت</option></select></label>
   <button id="go">ابدأ البث</button>
 </div>
 
@@ -160,15 +163,33 @@ const fmt=(n,d=0)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,max
 const usd=v=>v>=1e6?'$'+(v/1e6).toFixed(2)+'M':'$'+fmt(v/1e3,0)+'K';
 
 /* ---------- الصوت ---------- */
-let voice=null,talking=false,tok=0;const Q=[];
+let voice=null,talking=false,tok=0,engine='auto',gErr=0;const Q=[];
+const au=new Audio();au.preload='auto';
 function pickVoice(){
   const vs=('speechSynthesis' in window)?speechSynthesis.getVoices().filter(v=>/^ar/i.test(v.lang)):[];
   voice=vs.find(v=>/SA/i.test(v.lang))||vs[0]||null;
-  $('vs').textContent=voice?('الصوت: '+voice.name+' ('+voice.lang+')'):'لم يُعثر على صوت عربي. ثبّته من: الإعدادات ← تحويل النص إلى كلام ← محرك Google ← العربية.';
+  $('vs').textContent=voice?('صوت الجهاز العربي متوفر: '+voice.name):'لا يوجد صوت عربي في الجهاز، سنستعمل صوت Google عبر الإنترنت.';
 }
-if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}else pickVoice();
+const useGoogle=()=>engine==='google'||(engine==='auto'&&(!voice||gErr<0));
+function chunks(t){
+  const out=[];let cur='';
+  for(let p of t.split(/(?<=[.،؟!:؛])\s+/)){
+    while(p.length>180){let i=p.lastIndexOf(' ',180);if(i<40)i=180;if(cur){out.push(cur);cur=''}out.push(p.slice(0,i));p=p.slice(i).trim()}
+    if((cur+' '+p).trim().length>180){if(cur)out.push(cur);cur=p}else cur=(cur+' '+p).trim();
+  }
+  if(cur)out.push(cur);return out;
+}
+function playGoogle(t,done){
+  const cs=chunks(t);let i=0;
+  const fail=()=>{gErr++;if(gErr>=3&&voice&&engine==='auto'){engine='browser';$('vs').textContent='تعذّر صوت Google، تحوّلنا إلى صوت الجهاز.'}done()};
+  const nx=()=>{if(i>=cs.length){gErr=0;return done()}
+    au.src='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&ttsspeed=1&q='+encodeURIComponent(cs[i++]);
+    au.onended=nx;au.onerror=fail;const p=au.play();if(p)p.catch(fail)};
+  nx();
+}
 function say(t,pri=1){
-  if(!S.started)return;
+  if(!S.started||!t)return;
   if(pri===0&&(talking||Q.length))return;
   if(pri===1&&Q.length>=2)return;
   if(pri>=2)Q.unshift(t);else Q.push(t);
@@ -177,13 +198,15 @@ function say(t,pri=1){
 function next(){
   if(talking||!Q.length)return;
   const t=Q.shift(),my=++tok;talking=true;S.lastSpeak=Date.now();$('sb').textContent=t;
-  const end=()=>{if(my!==tok||!talking)return;talking=false;document.body.classList.remove('talk');S.lastSpeak=Date.now();setTimeout(next,700)};
+  const end=()=>{if(my!==tok||!talking)return;talking=false;document.body.classList.remove('talk');S.lastSpeak=Date.now();setTimeout(next,600)};
   document.body.classList.add('talk');
+  if(engine==='off'){setTimeout(end,1500+t.length*65);return}
+  if(useGoogle()){playGoogle(t,end);setTimeout(end,45000);return}
   if(!voice){setTimeout(end,1500+t.length*65);return}
   const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=1;u.pitch=.9;
   u.onend=end;u.onerror=end;speechSynthesis.speak(u);
   setTimeout(()=>{if(my===tok&&talking&&!speechSynthesis.speaking)end()},4000);
-  setTimeout(end,25000);
+  setTimeout(end,30000);
 }
 
 /* ---------- العرض ---------- */
@@ -275,7 +298,7 @@ function checkCall(p){
 
 /* ---------- الأحداث ---------- */
 function onPrice(p){
-  S.prev=S.price||p;S.price=p;renderTop();checkCall(p);dirty=true;
+  S.prev=S.price||p;S.price=p;momentum(p);renderTop();checkCall(p);dirty=true;
   const lvl=Math.floor(p/500)*500;
   if(S.lastLvl&&lvl!==S.lastLvl&&Date.now()-S.lastLvlT>90000){
     const upw=lvl>S.lastLvl;S.lastLvlT=Date.now();
@@ -323,7 +346,7 @@ const FACTS=[
 setInterval(()=>{
   if(S.started){const e=Math.floor((Date.now()-S.t0)/1000);$('tm').textContent=String(Math.floor(e/60)).padStart(2,'0')+':'+String(e%60).padStart(2,'0')}
   renderCall();
-  if(S.started&&S.price&&!talking&&Date.now()-S.lastSpeak>70000){const f=FACTS[S.fi++%FACTS.length];say(typeof f==='function'?f():f,0)}
+  if(S.started&&S.price)filler();
 },1000);
 
 /* ---------- الاتصال ببينانس ---------- */
@@ -373,10 +396,64 @@ function demo(){
   },700);
 }
 
+/* ---------- أخبار وبيانات السوق ---------- */
+const M={fng:null,fund:null,oi:null,oiPrev:null,gain:[],lose:[],news:[],fi:0,p60:[],lastMove:0};
+async function j(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
+const FNG={'Extreme Fear':'خوف شديد','Fear':'خوف','Neutral':'حياد','Greed':'طمع','Extreme Greed':'طمع شديد'};
+async function loadMarket(){
+  try{const d=await j('https://api.alternative.me/fng/?limit=1');M.fng={v:+d.data[0].value,c:FNG[d.data[0].value_classification]||d.data[0].value_classification}}catch(e){}
+  try{const d=await j('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT');M.fund=+d.lastFundingRate*100}catch(e){}
+  try{const d=await j('https://fapi.binance.com/fapi/v1/openInterest?symbol=BTCUSDT');M.oiPrev=M.oi;M.oi=+d.openInterest}catch(e){}
+  try{const d=await j('https://api.binance.com/api/v3/ticker/24hr?type=MINI');
+    const u=d.filter(x=>/USDT$/.test(x.symbol)&&+x.quoteVolume>3e7&&!/(UP|DOWN)USDT$/.test(x.symbol)&&!/^(USDC|FDUSD|TUSD|BUSD|DAI|USDP|EUR|USD1|XUSD|PAXG)USDT$/.test(x.symbol))
+      .map(x=>({s:x.symbol.replace(/USDT$/,''),p:(x.lastPrice-x.openPrice)/x.openPrice*100}));
+    u.sort((a,b)=>b.p-a.p);M.gain=u.slice(0,3);M.lose=u.slice(-3).reverse()}catch(e){}
+}
+async function tr(t){try{const d=await j('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ar&dt=t&q='+encodeURIComponent(t));return d[0].map(x=>x[0]).join('')}catch(e){return null}}
+const ar=t=>/[؀-ۿ]/.test(t);
+function addNews(a){for(const n of a)if(n.t&&!M.news.some(x=>x.id===n.id))M.news.unshift({...n,said:0});M.news=M.news.slice(0,40)}
+async function loadNews(){
+  for(const u of['https://ar.cointelegraph.com/rss','https://cointelegraph.com/rss']){
+    try{const d=await j('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u));
+      if(d.status!=='ok'||!d.items||!d.items.length)continue;
+      const out=[];for(const it of d.items.slice(0,10).reverse()){let t=(it.title||'').trim();if(!ar(t))t=await tr(t);out.push({id:it.guid||it.link||t,t})}
+      addNews(out);if(M.news.length)return}catch(e){}
+  }
+  try{const d=await j('https://min-api.cryptocompare.com/data/v2/news/?lang=EN');const out=[];
+    for(const it of(d.Data||[]).slice(0,8).reverse())out.push({id:it.id,t:await tr(it.title)});addNews(out)}catch(e){}
+}
+const pct=v=>Math.abs(v).toFixed(1);
+const TALK=[
+  ()=>{const n=M.news.find(x=>!x.said);if(!n)return null;n.said=1;return 'من آخر أخبار السوق: '+n.t},
+  ()=>`البيتكوين الآن عند ${Math.round(S.price)} دولار، ${S.chg>=0?'مرتفعاً':'منخفضاً'} ${pct(S.chg)} بالمئة خلال أربع وعشرين ساعة.`,
+  ()=>{const n=M.news.find(x=>!x.said);if(!n)return null;n.said=1;return 'وفي خبر آخر: '+n.t},
+  ()=>M.fng&&`مؤشر الخوف والطمع اليوم عند ${M.fng.v} من مئة، أي في منطقة ${M.fng.c}.`,
+  ()=>{const f=FACTS[S.fi++%FACTS.length];return typeof f==='function'?f():f},
+  ()=>M.gain.length&&`أكثر العملات صعوداً اليوم على باينانس: ${M.gain.map(x=>x.s+' بنسبة '+pct(x.p)+' بالمئة').join('، و')}.`,
+  ()=>{const n=M.news.find(x=>!x.said);if(!n)return null;n.said=1;return 'ومن الأخبار أيضاً: '+n.t},
+  ()=>M.fund!=null&&`معدل التمويل على عقود البيتكوين الآجلة ${M.fund>=0?'موجب':'سالب'}، عند ${Math.abs(M.fund).toFixed(4)} بالمئة؛ وهذا يعني أن ${M.fund>=0?'المراكز الشرائية تدفع للبيعية':'المراكز البيعية تدفع للشرائية'}.`,
+  ()=>M.lose.length&&`وأكثر العملات هبوطاً: ${M.lose.map(x=>x.s+' بنسبة '+pct(x.p)+' بالمئة').join('، و')}.`,
+  ()=>{const c=S.call;return c?`تذكير بالتحدي رقم ${c.n}: هل يصل السعر أولاً إلى ${c.up}، أم يهبط إلى ${c.dn}؟ السعر الآن ${Math.round(S.price)}.`:null},
+  ()=>M.oi&&M.oiPrev&&Math.abs(M.oi-M.oiPrev)/M.oiPrev>0.002&&`العقود المفتوحة على البيتكوين ${M.oi>M.oiPrev?'ارتفعت':'انخفضت'} في الدقائق الأخيرة، ${M.oi>M.oiPrev?'أي أن أموالاً جديدة تدخل السوق':'أي أن متداولين يغلقون مراكزهم'}.`,
+  ()=>{const e=S.alts.ETH;return e&&`الإيثريوم عند ${e.c.toFixed(0)} دولار، ${e.p>=0?'مرتفعاً':'منخفضاً'} ${pct(e.p)} بالمئة.`},
+  ()=>'إن كنتم جدداً في البث، تابعوا قناة كريبتو حسانية، واكتبوا أسئلتكم في التعليقات.',
+];
+function filler(){
+  if(talking||Q.length||Date.now()-S.lastSpeak<2500)return;
+  for(let k=0;k<TALK.length;k++){let t=null;try{t=TALK[M.fi++%TALK.length]()}catch(e){}if(t){say(t,0);return}}
+}
+function momentum(p){
+  const now=Date.now();M.p60.push([now,p]);while(M.p60.length&&now-M.p60[0][0]>60000)M.p60.shift();
+  const ch=(p-M.p60[0][1])/M.p60[0][1]*100;
+  if(S.started&&Math.abs(ch)>=0.2&&now-M.lastMove>90000){M.lastMove=now;
+    say(`انتبهوا: البيتكوين ${ch>0?'يقفز':'يهبط'} بسرعة، ${pct(ch)} بالمئة خلال دقيقة واحدة، والسعر الآن ${Math.round(p)} دولار.`,2)}
+}
+
 /* ---------- البدء ---------- */
 if(DEMO)demo();else{loadK();spot();fut()}
+loadMarket();loadNews();setInterval(loadMarket,5*60000);setInterval(loadNews,15*60000);
 $('go').addEventListener('click',async()=>{
-  S.started=true;S.t0=Date.now();$('ov').style.display='none';
+  engine=$('eng').value;S.started=true;S.t0=Date.now();$('ov').style.display='none';
   try{await document.documentElement.requestFullscreen()}catch(e){}
   try{if(navigator.wakeLock){let wl=await navigator.wakeLock.request('screen');document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible')try{wl=await navigator.wakeLock.request('screen')}catch(e){}})}}catch(e){}
   try{speechSynthesis.cancel()}catch(e){}
