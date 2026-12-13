@@ -74,8 +74,9 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Cairo
 <section class="chart box"><canvas id="cv" dir="ltr"></canvas><div class="flash" id="fl"></div><p class="demo" id="dm">بيانات تجريبية للاختبار، ليست أسعاراً حقيقية</p></section>
 
 <style>
-.host{display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:center;padding:6px 10px}
-.host svg{width:96px;height:110px;animation:bob 3s ease-in-out infinite}
+.host{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;padding:6px 10px}
+.host svg{height:170px;width:auto;display:block;animation:bob 3s ease-in-out infinite}.host .ln{display:none;height:158px;animation-delay:-1.5s}.fr-on .host .ln{display:block}.fr-on .host{grid-template-columns:auto 1fr auto}
+.mouth2{transform-box:fill-box;transform-origin:center}.frtalk .mouth2{animation:tk .16s infinite alternate}
 @keyframes bob{50%{transform:translateY(-4px)}}
 .mouth{transform-box:fill-box;transform-origin:center}
 .talk .mouth{animation:tk .16s infinite alternate}
@@ -84,33 +85,55 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Cairo
 @keyframes bl{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
 .talk .glow{opacity:1}.glow{opacity:.25;transition:.2s}
 .bub b{color:var(--gd);font-size:13px}
-.frl{display:none;font-size:14px;line-height:1.4;color:#8fd3ff;margin-top:4px;text-align:left;direction:ltr}.frl i{font-style:normal;font-weight:800;color:#5aa9ff;margin-right:6px}.fr-on .frl{display:block}.frtalk .frl i{color:#fff;background:#2d4fbf;border-radius:6px;padding:0 6px}
-.bub p{font-size:clamp(15px,4.3vw,18px);font-weight:600;line-height:1.5;min-height:3em}
+.frl{display:none;font-size:13px;-webkit-line-clamp:3;line-height:1.4;color:#8fd3ff;margin-top:4px;text-align:left;direction:ltr}.frl i{font-style:normal;font-weight:800;color:#5aa9ff;margin-right:6px}.fr-on .frl{display:block}.frtalk .frl i{color:#fff;background:#2d4fbf;border-radius:6px;padding:0 6px}
+.bub p#sb{font-size:clamp(13px,3.7vw,16px);font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 <section class="host box">
-  <svg viewBox="0 0 120 150" aria-label="حكيم بالدراعة">
-    <ellipse cx="60" cy="146" rx="52" ry="4" fill="#000" opacity=".4"/>
-    <path d="M38 84Q60 78 82 84L116 141Q60 151 4 141Z" fill="#5aa6e6"/>
-    <path d="M38 84L4 141Q14 144 24 145L44 92Z" fill="#4a93d4"/>
-    <path d="M82 84L116 141Q106 144 96 145L76 92Z" fill="#4a93d4"/>
-    <path d="M30 118Q34 130 28 143M90 118Q86 130 92 143M60 112V148" stroke="#3f84c4" stroke-width="1.6" fill="none"/>
-    <path d="M50 85L60 108L70 85Z" fill="#eef3ee"/>
-    <path d="M47 84L60 113L73 84" stroke="#f2c14e" stroke-width="2.6" fill="none" stroke-linejoin="round"/>
-    <path d="M44 84L60 119L76 84" stroke="#f2c14e" stroke-width="1.2" fill="none" stroke-dasharray="2 2"/>
-    <rect x="65" y="100" width="17" height="19" rx="3" fill="#4a93d4" stroke="#f2c14e" stroke-width="1.8"/>
-    <path d="M68 105Q73.5 101 79 105M68 114Q73.5 118 79 114" stroke="#f2c14e" stroke-width="1.2" fill="none"/>
-    <text x="73.5" y="113" font-size="8" font-weight="800" text-anchor="middle" fill="#f2c14e" font-family="Arial">₿</text>
-    <path d="M52 122Q60 127 68 122M54 128Q60 132 66 128" stroke="#f2c14e" stroke-width="1.3" fill="none"/>
-    <path d="M96 34Q120 52 110 92Q100 74 90 46Z" fill="#2440a3"/>
-    <rect x="22" y="26" width="76" height="62" rx="26" fill="#e9efe9"/>
-    <rect x="30" y="43" width="60" height="35" rx="14" fill="#0b1f18"/>
-    <rect class="glow" x="30" y="43" width="60" height="35" rx="14" fill="#2ee59d" opacity=".25" style="mix-blend-mode:screen;fill-opacity:.12"/>
-    <g class="eyes"><rect x="42" y="51" width="10" height="13" rx="5" fill="#2ee59d"/><rect x="68" y="51" width="10" height="13" rx="5" fill="#2ee59d"/></g>
-    <rect class="mouth" x="51" y="69" width="18" height="3" rx="1.5" fill="#2ee59d"/>
-    <path d="M17 42Q18 6 60 6Q102 6 103 42Q60 26 17 42Z" fill="#2d4fbf"/>
-    <path d="M22 30Q60 16 98 30M20 37Q60 22 100 37" stroke="#4a6be0" stroke-width="3" fill="none"/>
+  <svg class="hk" viewBox="0 0 160 210" aria-label="حكيم بالدراعة الموريتانية">
+    <ellipse cx="80" cy="203" rx="72" ry="5" fill="#000" opacity=".45"/>
+    <rect x="63" y="180" width="13" height="18" rx="4" fill="#e8ece8"/><rect x="84" y="180" width="13" height="18" rx="4" fill="#e8ece8"/>
+    <ellipse cx="69" cy="199" rx="10" ry="4" fill="#8a5a2b"/><ellipse cx="91" cy="199" rx="10" ry="4" fill="#8a5a2b"/>
+    <path d="M50 95Q80 86 110 95L156 186Q80 200 4 186Z" fill="#58a9e6"/>
+    <path d="M50 95L4 186Q15 190 30 192L57 112Z" fill="#4592d2"/><path d="M110 95L156 186Q145 190 130 192L103 112Z" fill="#4592d2"/>
+    <path d="M31 191L46 150L52 190Z" fill="#eef2ee"/><path d="M129 191L114 150L108 190Z" fill="#eef2ee"/>
+    <path d="M22 150Q30 170 20 188M138 150Q130 170 140 188M44 130Q48 160 40 192M116 130Q112 160 120 192" stroke="#3d82c2" stroke-width="1.6" fill="none"/>
+    <circle cx="13" cy="166" r="6" fill="#e9efe9"/><circle cx="147" cy="166" r="6" fill="#e9efe9"/>
+    <path d="M64 95L80 130L96 95Z" fill="#f5f7f5"/>
+    <path d="M60 94L80 137L100 94" stroke="#f2c14e" stroke-width="3.4" fill="none" stroke-linejoin="round"/>
+    <path d="M55 94L80 145L105 94" stroke="#f2c14e" stroke-width="1.3" fill="none" stroke-dasharray="2.5 2"/>
+    <g fill="#f2c14e"><circle cx="63" cy="104" r="1.8"/><circle cx="68" cy="115" r="1.8"/><circle cx="73" cy="126" r="1.8"/><circle cx="97" cy="104" r="1.8"/><circle cx="92" cy="115" r="1.8"/><circle cx="87" cy="126" r="1.8"/></g>
+    <path d="M80 145V178" stroke="#f2c14e" stroke-width="2"/>
+    <g fill="none" stroke="#f2c14e" stroke-width="1.4"><path d="M80 150l-4 4 4 4 4-4z"/><path d="M80 160l-4 4 4 4 4-4z"/><path d="M80 170l-3 3 3 3 3-3z"/></g>
+    <rect x="99" y="118" width="25" height="28" rx="4" fill="#4592d2" stroke="#f2c14e" stroke-width="2.4"/>
+    <path d="M102 124Q111.5 117 121 124M102 140Q111.5 147 121 140" stroke="#f2c14e" stroke-width="1.4" fill="none"/>
+    <text x="111.5" y="137" font-size="11" font-weight="800" text-anchor="middle" fill="#f2c14e" font-family="Arial">₿</text>
+    <path d="M116 38Q144 62 134 110Q122 88 109 52Z" fill="#2440a3"/>
+    <rect x="42" y="30" width="76" height="64" rx="26" fill="#e9efe9"/>
+    <rect x="50" y="47" width="60" height="36" rx="14" fill="#0b1f18"/>
+    <rect class="glow" x="50" y="47" width="60" height="36" rx="14" fill="#2ee59d" opacity=".25" style="mix-blend-mode:screen;fill-opacity:.12"/>
+    <g class="eyes"><rect x="62" y="55" width="10" height="13" rx="5" fill="#2ee59d"/><rect x="88" y="55" width="10" height="13" rx="5" fill="#2ee59d"/></g>
+    <rect class="mouth" x="71" y="73" width="18" height="3" rx="1.5" fill="#2ee59d"/>
+    <path d="M36 47Q37 8 80 8Q123 8 124 47Q80 30 36 47Z" fill="#2d4fbf"/>
+    <path d="M41 33Q80 18 119 33M39 41Q80 25 121 41" stroke="#4a6be0" stroke-width="3" fill="none"/>
   </svg>
+  
   <div class="bub"><b>حكيم</b><p id="sb">مرحباً بكم… البث يبدأ بعد قليل.</p><p class="frl"><i>Lina · FR</i> <span id="fr" dir="ltr"></span></p></div>
+  <svg class="ln" viewBox="0 0 140 210" aria-label="Lina بالملحفة الموريتانية">
+    <defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb02e"/><stop offset=".45" stop-color="#ff4f7b"/><stop offset="1" stop-color="#8e3fc9"/></linearGradient>
+    <pattern id="md" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="#fff" opacity=".55"/><circle cx="9" cy="9" r="1" fill="#ffe08a" opacity=".7"/></pattern></defs>
+    <ellipse cx="70" cy="203" rx="60" ry="5" fill="#000" opacity=".45"/>
+    <path d="M22 70Q20 8 70 8Q120 8 118 70L134 196Q70 208 6 196Z" fill="url(#mg)"/>
+    <path d="M22 70Q20 8 70 8Q120 8 118 70L134 196Q70 208 6 196Z" fill="url(#md)"/>
+    <path d="M118 96Q96 146 16 176L10 192Q96 166 130 112Z" fill="#7a2fb0" opacity=".55"/>
+    <path d="M30 120Q36 160 26 194M110 124Q104 160 114 194M70 150V204" stroke="#000" stroke-opacity=".15" stroke-width="2" fill="none"/>
+    <rect x="38" y="38" width="64" height="56" rx="24" fill="#f3f0f3"/>
+    <rect x="45" y="53" width="50" height="30" rx="12" fill="#1b1030"/>
+    <g class="eyes"><rect x="55" y="59" width="8" height="11" rx="4" fill="#ff8fc7"/><rect x="77" y="59" width="8" height="11" rx="4" fill="#ff8fc7"/></g>
+    <rect class="mouth2" x="62" y="75" width="16" height="3" rx="1.5" fill="#ff8fc7"/>
+    <path d="M36 52Q70 30 104 52Q102 40 70 36Q38 40 36 52Z" fill="url(#mg)"/>
+    <path d="M38 50Q30 72 36 100M102 50Q110 72 104 100" stroke="#ff4f7b" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M38 50Q30 72 36 100M102 50Q110 72 104 100" stroke="url(#md)" stroke-width="8" fill="none"/>
+  </svg>
 </section>
 
 <style>
