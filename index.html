@@ -29,6 +29,7 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Cairo
 .px{margin-inline-start:auto;text-align:end}
 .px b{display:block;font-size:clamp(26px,8vw,40px);font-weight:800;line-height:1}
 .px span{font-size:13px;font-weight:600}
+.gld{display:block;color:var(--gd);font-size:12.5px!important;margin-top:2px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mu);margin-inline-end:4px}
 .on .dot{background:var(--up)}
 </style>
@@ -36,7 +37,7 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Cairo
   <div>
     <div class="brand">كريبتو حسانية <span class="live">مباشر</span><small id="net"><span class="dot"></span><span id="nt">جارٍ الاتصال…</span> · <span class="n" id="tm">00:00</span> · <span id="bt"></span></small></div>
   </div>
-  <div class="px"><b class="n" id="pr">—</b><span class="n" id="ch">BTC/USDT</span></div>
+  <div class="px"><b class="n" id="pr">—</b><span class="n" id="ch">BTC/USDT</span><span class="gld" id="gold"></span></div>
 </header>
 
 <style>
@@ -188,6 +189,17 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Cairo
 #bt{color:var(--gd);font-weight:600}
 </style>
 <canvas id="cf"></canvas>
+<style>
+.bul .term{font-size:30px;font-weight:800;color:var(--ink);margin-top:6px}
+.bul .def{-webkit-line-clamp:5;font-size:17px;color:#cfe3da}
+.greet{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);z-index:9;pointer-events:none;opacity:0;text-align:center;white-space:nowrap}
+.greet b{display:block;font-size:52px;font-weight:800;color:var(--gd);text-shadow:0 4px 30px #000,0 0 30px rgba(242,193,78,.6)}
+.greet span{display:block;font-size:20px;font-weight:600;color:#fff;text-shadow:0 2px 12px #000}
+.greet.show{animation:gr 4s ease forwards}
+@keyframes gr{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+</style>
+<div class="greet" id="greet"><b>مرحبا بيكم</b><span>فبث كريبتو حسانية</span></div>
+
 <div class="ov" id="ov">
   <h1>بث كريبتو حسانية</h1>
   <p>اضغط «ابدأ البث» ثم ابدأ البث المباشر بمشاركة الشاشة في تيك توك. يبقى الهاتف مضاءً ويتكلم حكيم بالعربية الفصحى.</p>
@@ -324,6 +336,7 @@ function renderLiq(){
   $('lql').innerHTML='شراء <span class="n">'+usd(L)+'</span>';$('lqs').innerHTML='بيع <span class="n">'+usd(Sh)+'</span>';
 }
 function renderAlts(){
+  const G=S.alts.PAXG;if(G)$('gold').innerHTML='الذهب <span class="n">$'+fmt(G.c)+'</span>';
   const h=ALTS.filter(a=>S.alts[a]).map(a=>{const x=S.alts[a];return `<em style="color:${x.p>=0?'var(--up)':'var(--dn)'}">${a} ${x.c<1?x.c.toFixed(4):fmt(x.c,2)} ${x.p>=0?'+':''}${x.p.toFixed(2)}%</em>`}).join('');
   if(h)$('tk').innerHTML=h+h;
 }
@@ -426,6 +439,7 @@ const FACTS=[
 setInterval(()=>{
   if(S.started){const e=Math.floor((Date.now()-S.t0)/1000);$('tm').textContent=String(Math.floor(e/60)).padStart(2,'0')+':'+String(e%60).padStart(2,'0')}
   renderCall();
+  if(S.started&&TERM.next&&Date.now()>=TERM.next&&S.price&&!$('bul').classList.contains('show')){TERM.next=Date.now()+20*60000;showTerm()}
   if(S.started&&BUL.next){const r=Math.max(0,BUL.next-Date.now());$('bt').textContent='النشرة بعد '+String(Math.floor(r/60000)).padStart(2,'0')+':'+String(Math.floor(r/1000)%60).padStart(2,'0');if(!r&&S.price){BUL.next=Date.now()+15*60000;bulletin()}}
   if(S.started&&S.price)filler();
 },1000);
@@ -439,7 +453,7 @@ async function loadK(){
   }
 }
 const HOSTS=['wss://stream.binance.com:9443','wss://data-stream.binance.vision'];let hi=0;
-const STREAMS=['btcusdt@kline_1m','btcusdt@aggTrade','btcusdt@depth20@1000ms','btcusdt@ticker',...ALTS.map(a=>a.toLowerCase()+'usdt@miniTicker')].join('/');
+const STREAMS=['btcusdt@kline_1m','btcusdt@aggTrade','btcusdt@depth20@1000ms','btcusdt@ticker','paxgusdt@miniTicker',...ALTS.map(a=>a.toLowerCase()+'usdt@miniTicker')].join('/');
 function spot(){
   let got=false,ws;
   try{ws=new WebSocket(HOSTS[hi%2]+'/stream?streams='+STREAMS)}catch(e){hi++;setTimeout(spot,3000);return}
@@ -465,7 +479,7 @@ function demo(){
   $('dm').style.display='block';net(true,'وضع تجريبي');
   let p=48000,t=Date.now()-80*60000;
   for(let i=0;i<80;i++){const o=p;p+=(Math.random()-.5)*90;S.candles.push({t,o,h:Math.max(o,p)+Math.random()*30,l:Math.min(o,p)-Math.random()*30,c:p});t+=60000}
-  onPrice(p);S.chg=1.8;
+  onPrice(p);S.chg=1.8;S.alts.PAXG={c:2650,p:.4};
   ALTS.forEach((a,i)=>S.alts[a]={c:[1475,58.1,452,.78,.048,.126,2.1,7.2][i],p:(Math.random()-.4)*6});
   setInterval(()=>{
     const L=S.candles.at(-1);let np=S.price+(Math.random()-.48)*25;
@@ -523,6 +537,7 @@ const TALK=[
   ()=>{const c=S.call;return c?`ما زال التحدي رقم ${c.n} قائماً: هل يبلغ السعر أولاً ${c.up} دولاراً، أم يهبط إلى ${c.dn}؟ اكتبوا توقعاتكم.`:null},
   nextNews,
   ()=>{const e=S.alts.ETH;return e&&big(e.p)?`الإيثريوم عند ${Math.round(e.c)} دولاراً، ${e.p>0?'مرتفعاً':'منخفضاً'} بنسبة ${pct(e.p)} في المئة.`:null},
+  ()=>{const G=S.alts.PAXG;return G&&(big(G.p)?`أونصة الذهب عند ${Math.round(G.c)} دولاراً، ${G.p>0?'مرتفعةً':'منخفضةً'} بنسبة ${pct(G.p)} في المئة خلال يوم.`:`أونصة الذهب مستقرةٌ قرب ${Math.round(G.c)} دولاراً.`)},
   ()=>'مرحباً بكل من انضم إلينا الآن. تابعوا قناة كريبتو حسانية، واكتبوا أسئلتكم في التعليقات.',
 ];
 function filler(){
@@ -559,12 +574,13 @@ function confetti(){if(RM)return;const c=$('cf'),x=c.getContext('2d');c.width=in
 const BUL={next:0};
 function sayMany(a){if(!S.started)return;Q.unshift(...a.filter(Boolean));next()}
 function bulletin(){
-  SFX.news();
+  SFX.news();greet();
   const d=new Date(),hh=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   const n=M.news.find(x=>!x.said)||M.news[0];if(n)n.said=1;
   const g=M.gain[0];
   const rows=[['البيتكوين','$'+fmt(S.price)+(big(S.chg)?' ('+(S.chg>0?'+':'−')+pct(S.chg)+'%)':'')],
     M.fng?['الخوف والطمع',M.fng.v+' · '+M.fng.c]:null,
+    S.alts.PAXG?['الذهب (للأونصة)','$'+fmt(S.alts.PAXG.c)+(big(S.alts.PAXG.p)?' ('+(S.alts.PAXG.p>0?'+':'−')+pct(S.alts.PAXG.p)+'%)':'')]:null,
     g?['أبرز الرابحين',NAMES[g.s]+' +'+pct(g.p)+'%']:null,
     S.rec.t?['سجل التحديات',S.rec.h+' / '+S.rec.t]:null].filter(Boolean);
   const b=$('bul');
@@ -579,6 +595,40 @@ function bulletin(){
     S.rec.t&&`وسجل تحدياتنا حتى الآن: ${S.rec.h} إصابة من ${S.rec.t}.`]);
 }
 
+/* ---------- مصطلح كريبتو + تحية حسانية ---------- */
+const TERMS=[
+ ['البلوكشين','سجلٌّ رقميٌّ موزَّع تُحفظ فيه المعاملات في كتلٍ مترابطة، ولا يمكن تعديلها بعد تأكيدها.'],
+ ['المحفظة الباردة','محفظةٌ غير متصلةٍ بالإنترنت، تحفظ مفاتيحك الخاصة بعيداً عن الاختراق.'],
+ ['المفتاح الخاص','رمزٌ سريٌّ يثبت ملكيتك للعملات؛ ومن يملكه يتحكم في أموالك.'],
+ ['التنصيف','حدثٌ يقع كل أربع سنواتٍ تقريباً، تنخفض فيه مكافأة تعدين البيتكوين إلى النصف.'],
+ ['التصفية','إغلاق المنصة مركزَ متداولٍ بالرافعة إجبارياً، لأن خسارته استهلكت الهامش المودَع.'],
+ ['الرافعة المالية','اقتراضٌ من المنصة لتكبير حجم الصفقة، فتتضاعف الأرباح والخسائر معاً.'],
+ ['العملة المستقرة','عملةٌ رقميةٌ مربوطةٌ بقيمة أصلٍ ثابت كالدولار، ومن أشهرها تيثر.'],
+ ['القيمة السوقية','سعر العملة مضروباً في عدد الوحدات المتداولة منها.'],
+ ['السيولة','سهولة شراء الأصل أو بيعه دون أن يتأثر سعره كثيراً.'],
+ ['العقود الآجلة الدائمة','عقودٌ تتيح المضاربة على السعر دون تاريخ انتهاء، ويضبطها معدل التمويل.'],
+ ['معدل التمويل','دفعةٌ دوريةٌ بين أصحاب مراكز الشراء والبيع في العقود الدائمة، لتقريب سعرها من السعر الفوري.'],
+ ['الحوت','شخصٌ أو جهةٌ تملك كميةً كبيرةً من العملة، وقد تحرّك صفقاتُها السوق.'],
+ ['وقف الخسارة','أمرٌ يغلق صفقتك تلقائياً عند سعرٍ تحدده مسبقاً، ليحدّ من خسارتك.'],
+ ['التعدين','عملية تأكيد المعاملات وإضافة الكتل إلى البلوكشين مقابل مكافأة.'],
+ ['إثبات الحصة','آليةٌ يؤكد فيها المشاركون المعاملات بقدر ما يحتجزونه من عملات، بدلاً من التعدين.'],
+ ['الساتوشي','أصغر وحدةٍ في البيتكوين، وتساوي جزءاً من مئة مليون من البيتكوين.'],
+ ['صناديق المؤشرات المتداولة','صناديق تُتداول في البورصة، وتتيح الاستثمار في البيتكوين دون امتلاكه مباشرة.'],
+ ['العقد الذكي','برنامجٌ على البلوكشين ينفّذ شروط الاتفاق تلقائياً عند تحققها.'],
+ ['الدعم والمقاومة','مستوياتٌ سعريةٌ يتوقف عندها الهبوط غالباً وهو الدعم، أو يتوقف عندها الصعود وهي المقاومة.'],
+ ['عبارة الاسترداد','كلماتٌ تُعيد بها محفظتك، ولا ينبغي أن تشاركها مع أي أحد.'],
+ ['الحوسبة الكمّية','نوعٌ جديدٌ من الحوسبة قد يهدد مستقبلاً تشفير العناوين التي كُشف مفتاحها العام.'],
+];
+const TERM={next:0,i:Math.floor(Date.now()/864e5)%TERMS.length};
+function showTerm(){
+  const [t,d]=TERMS[TERM.i++%TERMS.length];SFX.news();
+  const b=$('bul');b.innerHTML='<h4><span>مصطلح كريبتو</span><span>📘</span></h4><div class="term"></div><div class="nw def"></div>';
+  b.querySelector('.term').textContent=t;b.querySelector('.def').textContent=d;
+  b.classList.add('show');setTimeout(()=>b.classList.remove('show'),25000);
+  sayMany([`فقرة مصطلح كريبتو. مصطلحنا: ${t}.`,`${t}: ${d}`]);
+}
+function greet(){if(!S.started)return;const g=$('greet');g.classList.remove('show');void g.offsetWidth;g.classList.add('show')}
+
 /* ---------- البدء ---------- */
 if(DEMO)demo();else{loadK();spot();fut()}
 $('key').value=KEY;$('azk').value=AZK;$('azr').value=AZR;$('cpk').value=CPK;$('frc').checked=!!LS.get('kh_fr');loadMarket();loadNews();setInterval(loadMarket,5*60000);setInterval(loadNews,10*60000);
@@ -589,7 +639,7 @@ $('go').addEventListener('click',async()=>{
   try{speechSynthesis.cancel()}catch(e){}
   say('أهلاً وسهلاً بكم في البث المباشر لقناة كريبتو حسانية. معكم حكيم، نتابع معاً سوق البيتكوين لحظةً بلحظة. تذكّروا أن هذا محتوى تعليمي، وليس نصيحةً مالية.',2);
   setTimeout(newCall,9000);
-  try{ac()&&AC.resume()}catch(e){}BUL.next=Date.now()+5*60000;
+  try{ac()&&AC.resume()}catch(e){}BUL.next=Date.now()+5*60000;TERM.next=Date.now()+12*60000;setTimeout(greet,600);
 });
 }
 </script>
