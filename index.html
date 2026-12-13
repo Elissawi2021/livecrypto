@@ -74,8 +74,8 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Cairo
 <section class="chart box"><canvas id="cv" dir="ltr"></canvas><div class="flash" id="fl"></div><p class="demo" id="dm">بيانات تجريبية للاختبار، ليست أسعاراً حقيقية</p></section>
 
 <style>
-.host{display:grid;grid-template-columns:88px 1fr;gap:8px;align-items:center;padding:6px 10px}
-.host svg{width:88px;height:100px;animation:bob 3s ease-in-out infinite}
+.host{display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:center;padding:6px 10px}
+.host svg{width:96px;height:110px;animation:bob 3s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-4px)}}
 .mouth{transform-box:fill-box;transform-origin:center}
 .talk .mouth{animation:tk .16s infinite alternate}
@@ -88,19 +88,25 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Cairo
 .bub p{font-size:clamp(15px,4.3vw,18px);font-weight:600;line-height:1.5;min-height:3em}
 </style>
 <section class="host box">
-  <svg viewBox="0 0 120 150" aria-label="حكيم">
-    <ellipse cx="60" cy="146" rx="34" ry="4" fill="#000" opacity=".4"/>
-    <rect x="20" y="96" width="14" height="32" rx="7" fill="#17392c"/>
-    <rect x="86" y="96" width="14" height="32" rx="7" fill="#17392c"/>
-    <rect x="32" y="88" width="56" height="52" rx="16" fill="#1f4a3a" stroke="#f2c14e" stroke-width="2"/>
-    <circle cx="60" cy="112" r="11" fill="#0b1f18"/>
-    <text x="60" y="117" font-size="14" font-weight="800" text-anchor="middle" fill="#f2c14e" font-family="Arial">₿</text>
+  <svg viewBox="0 0 120 150" aria-label="حكيم بالدراعة">
+    <ellipse cx="60" cy="146" rx="52" ry="4" fill="#000" opacity=".4"/>
+    <path d="M38 84Q60 78 82 84L116 141Q60 151 4 141Z" fill="#5aa6e6"/>
+    <path d="M38 84L4 141Q14 144 24 145L44 92Z" fill="#4a93d4"/>
+    <path d="M82 84L116 141Q106 144 96 145L76 92Z" fill="#4a93d4"/>
+    <path d="M30 118Q34 130 28 143M90 118Q86 130 92 143M60 112V148" stroke="#3f84c4" stroke-width="1.6" fill="none"/>
+    <path d="M50 85L60 108L70 85Z" fill="#eef3ee"/>
+    <path d="M47 84L60 113L73 84" stroke="#f2c14e" stroke-width="2.6" fill="none" stroke-linejoin="round"/>
+    <path d="M44 84L60 119L76 84" stroke="#f2c14e" stroke-width="1.2" fill="none" stroke-dasharray="2 2"/>
+    <rect x="65" y="100" width="17" height="19" rx="3" fill="#4a93d4" stroke="#f2c14e" stroke-width="1.8"/>
+    <path d="M68 105Q73.5 101 79 105M68 114Q73.5 118 79 114" stroke="#f2c14e" stroke-width="1.2" fill="none"/>
+    <text x="73.5" y="113" font-size="8" font-weight="800" text-anchor="middle" fill="#f2c14e" font-family="Arial">₿</text>
+    <path d="M52 122Q60 127 68 122M54 128Q60 132 66 128" stroke="#f2c14e" stroke-width="1.3" fill="none"/>
     <path d="M96 34Q120 52 110 92Q100 74 90 46Z" fill="#2440a3"/>
-    <rect x="22" y="26" width="76" height="64" rx="26" fill="#e9efe9"/>
-    <rect x="30" y="44" width="60" height="36" rx="14" fill="#0b1f18"/>
-    <rect class="glow" x="30" y="44" width="60" height="36" rx="14" fill="#2ee59d" opacity=".25" style="mix-blend-mode:screen;fill-opacity:.12"/>
-    <g class="eyes"><rect x="42" y="52" width="10" height="13" rx="5" fill="#2ee59d"/><rect x="68" y="52" width="10" height="13" rx="5" fill="#2ee59d"/></g>
-    <rect class="mouth" x="51" y="70" width="18" height="3" rx="1.5" fill="#2ee59d"/>
+    <rect x="22" y="26" width="76" height="62" rx="26" fill="#e9efe9"/>
+    <rect x="30" y="43" width="60" height="35" rx="14" fill="#0b1f18"/>
+    <rect class="glow" x="30" y="43" width="60" height="35" rx="14" fill="#2ee59d" opacity=".25" style="mix-blend-mode:screen;fill-opacity:.12"/>
+    <g class="eyes"><rect x="42" y="51" width="10" height="13" rx="5" fill="#2ee59d"/><rect x="68" y="51" width="10" height="13" rx="5" fill="#2ee59d"/></g>
+    <rect class="mouth" x="51" y="69" width="18" height="3" rx="1.5" fill="#2ee59d"/>
     <path d="M17 42Q18 6 60 6Q102 6 103 42Q60 26 17 42Z" fill="#2d4fbf"/>
     <path d="M22 30Q60 16 98 30M20 37Q60 22 100 37" stroke="#4a6be0" stroke-width="3" fill="none"/>
   </svg>
@@ -141,14 +147,16 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Cairo
 .ov button{font:800 20px Cairo,sans-serif;background:var(--gd);color:#04140d;border:0;border-radius:14px;padding:14px 28px;min-height:54px;cursor:pointer}
 .ov button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #vs{font-size:14px}
-.vsel{color:var(--ink)}.vsel input[type=password]{font:16px Cairo,sans-serif;padding:8px 10px;border-radius:10px;background:var(--pn);color:var(--ink);border:1px solid var(--ln);min-height:44px;width:14em}.vsel input[type=checkbox]{width:22px;height:22px;vertical-align:middle}.vsel{display:block}
+.vsel{color:var(--ink)}.vsel input[type=password],.vsel input[type=text]{font:16px Cairo,sans-serif;padding:8px 10px;border-radius:10px;background:var(--pn);color:var(--ink);border:1px solid var(--ln);min-height:44px;width:14em}.vsel input[type=checkbox]{width:22px;height:22px;vertical-align:middle}.vsel{display:block}
 .vsel select{font:600 16px Cairo,sans-serif;padding:8px 10px;border-radius:10px;background:var(--pn);color:var(--ink);border:1px solid var(--ln);min-height:44px}
 </style>
 <div class="ov" id="ov">
   <h1>بث كريبتو حسانية</h1>
   <p>اضغط «ابدأ البث» ثم ابدأ البث المباشر بمشاركة الشاشة في تيك توك. يبقى الهاتف مضاءً ويتكلم حكيم بالعربية الفصحى.</p>
   <p id="vs">جارٍ البحث عن صوت عربي…</p>
-  <label class="vsel">الصوت: <select id="eng"><option value="auto">تلقائي</option><option value="cloud">Google السحابي (يحتاج مفتاحاً)</option><option value="google">Google المجاني</option><option value="browser">صوت الجهاز</option><option value="off">بدون صوت</option></select></label>
+  <label class="vsel">الصوت: <select id="eng"><option value="auto">تلقائي</option><option value="azure">Microsoft Azure (يحتاج مفتاحاً)</option><option value="cloud">Google السحابي (يحتاج مفتاحاً)</option><option value="google">Google المجاني</option><option value="browser">صوت الجهاز</option><option value="off">بدون صوت</option></select></label>
+  <label class="vsel">مفتاح Azure Speech: <input id="azk" type="password" placeholder="اختياري: صوت حامد الطبيعي" autocomplete="off"></label>
+  <label class="vsel">منطقة Azure: <input id="azr" type="text" placeholder="westeurope" autocomplete="off" dir="ltr"></label>
   <label class="vsel">مفتاح Google Cloud: <input id="key" type="password" placeholder="اختياري: للصوت الطبيعي" autocomplete="off"></label>
   <label class="vsel">مفتاح CryptoPanic: <input id="cpk" type="password" placeholder="اختياري" autocomplete="off"></label>
   <label class="vsel"><input id="frc" type="checkbox"> ترجمة فرنسية (Lina)</label>
@@ -170,7 +178,7 @@ const usd=v=>v>=1e6?'$'+(v/1e6).toFixed(2)+'M':'$'+fmt(v/1e3,0)+'K';
 /* ---------- الصوت ---------- */
 let voice=null,frVoice=null,talking=false,tok=0,engine='auto',gErr=0,FR=false;const Q=[];
 const LS={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-let KEY=LS.get('kh_key'),CPK=LS.get('kh_cpk');
+let KEY=LS.get('kh_key'),CPK=LS.get('kh_cpk'),AZK=LS.get('kh_azk'),AZR=LS.get('kh_azr')||'westeurope';
 const au=new Audio();au.preload='auto';
 const CLOUD={ar:['ar-XA-Chirp3-HD-Charon','ar-XA-Wavenet-B'],fr:['fr-FR-Chirp3-HD-Leda','fr-FR-Wavenet-C']};
 const cache=new Map();
@@ -178,10 +186,19 @@ function pickVoice(){
   const all=('speechSynthesis' in window)?speechSynthesis.getVoices():[];
   const vs=all.filter(v=>/^ar/i.test(v.lang));voice=vs.find(v=>/SA/i.test(v.lang))||vs[0]||null;
   frVoice=all.find(v=>/^fr/i.test(v.lang))||null;
-  $('vs').textContent=KEY?'سيُستعمل صوت Google السحابي عالي الجودة (Chirp 3 HD).':(voice?('صوت الجهاز العربي متوفر: '+voice.name):'لا يوجد صوت عربي في الجهاز؛ سيُستعمل صوت Google المجاني.');
+  $('vs').textContent=AZK?'سيُستعمل صوت Microsoft الطبيعي (حامد).':KEY?'سيُستعمل صوت Google السحابي عالي الجودة (Chirp 3 HD).':(voice?('صوت الجهاز العربي متوفر: '+voice.name):'لا يوجد صوت عربي في الجهاز؛ سيُستعمل صوت Google المجاني.');
 }
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}else pickVoice();
-function mode(){if(engine==='auto')return KEY?'cloud':(voice?'browser':'google');return engine}
+function mode(){if(engine==='auto')return AZK?'azure':KEY?'cloud':(voice?'browser':'google');return engine}
+const AZV={ar:['ar-SA','ar-SA-HamedNeural'],fr:['fr-FR','fr-FR-DeniseNeural']};
+const xe=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+async function azureAudio(t,lang){
+  const k='az|'+lang+'|'+t;if(cache.has(k))return cache.get(k);
+  try{const[l,v]=AZV[lang];const r=await fetch('https://'+AZR+'.tts.speech.microsoft.com/cognitiveservices/v1',{method:'POST',
+    headers:{'Ocp-Apim-Subscription-Key':AZK,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3'},
+    body:`<speak version='1.0' xml:lang='${l}'><voice name='${v}'>${xe(t)}</voice></speak>`});
+    if(!r.ok)return null;const u=URL.createObjectURL(await r.blob());if(cache.size>60){for(const x of cache.values())if(x.startsWith('blob:'))URL.revokeObjectURL(x);cache.clear()}cache.set(k,u);return u}catch(e){return null}
+}
 async function cloudAudio(t,lang){
   const k=lang+'|'+t;if(cache.has(k))return cache.get(k);
   for(const name of CLOUD[lang]){
@@ -206,6 +223,7 @@ function browserSay(t,v){return new Promise(res=>{if(!v||!('speechSynthesis' in 
 async function speak(t,lang){
   const m=mode();
   if(m==='off')return new Promise(r=>setTimeout(r,1500+t.length*60));
+  if(m==='azure'&&AZK){const u=await azureAudio(t,lang);if(u&&await playUrl(u))return;}
   if(m==='cloud'&&KEY){const u=await cloudAudio(t,lang);if(u&&await playUrl(u))return;}
   if(m==='browser'){return browserSay(t,lang==='fr'?frVoice:voice)}
   for(const c of chunks(t)){const ok=await playUrl('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+lang+'&q='+encodeURIComponent(c));if(!ok){gErr++;break}}
@@ -481,9 +499,9 @@ function momentum(p){
 
 /* ---------- البدء ---------- */
 if(DEMO)demo();else{loadK();spot();fut()}
-$('key').value=KEY;$('cpk').value=CPK;$('frc').checked=!!LS.get('kh_fr');loadMarket();loadNews();setInterval(loadMarket,5*60000);setInterval(loadNews,10*60000);
+$('key').value=KEY;$('azk').value=AZK;$('azr').value=AZR;$('cpk').value=CPK;$('frc').checked=!!LS.get('kh_fr');loadMarket();loadNews();setInterval(loadMarket,5*60000);setInterval(loadNews,10*60000);
 $('go').addEventListener('click',async()=>{
-  engine=$('eng').value;const k=$('key').value.trim();if(k){KEY=k;LS.set('kh_key',k)}const c2=$('cpk').value.trim();if(c2){CPK=c2;LS.set('kh_cpk',c2)}FR=$('frc').checked;LS.set('kh_fr',FR?'1':'');document.body.classList.toggle('fr-on',FR);pickVoice();loadNews();S.started=true;S.t0=Date.now();$('ov').style.display='none';
+  engine=$('eng').value;const k=$('key').value.trim();if(k){KEY=k;LS.set('kh_key',k)}const az=$('azk').value.trim();if(az){AZK=az;LS.set('kh_azk',az)}const ar2=$('azr').value.trim();if(ar2){AZR=ar2;LS.set('kh_azr',ar2)}const c2=$('cpk').value.trim();if(c2){CPK=c2;LS.set('kh_cpk',c2)}FR=$('frc').checked;LS.set('kh_fr',FR?'1':'');document.body.classList.toggle('fr-on',FR);pickVoice();loadNews();S.started=true;S.t0=Date.now();$('ov').style.display='none';
   try{await document.documentElement.requestFullscreen()}catch(e){}
   try{if(navigator.wakeLock){let wl=await navigator.wakeLock.request('screen');document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible')try{wl=await navigator.wakeLock.request('screen')}catch(e){}})}}catch(e){}
   try{speechSynthesis.cancel()}catch(e){}
