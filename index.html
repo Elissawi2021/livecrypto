@@ -473,10 +473,10 @@ function filler(){
   for(let k=0;k<TALK.length;k++){let t=null;try{t=TALK[M.fi++%TALK.length]()}catch(e){}if(t){say(t,0);return}}
 }
 function momentum(p){
-  const now=Date.now();M.p5.push([now,p]);while(M.p5.length&&now-M.p5[0][0]>300000)M.p5.shift();
+  const now=Date.now();M.p5.push([now,p]);while(M.p5.length&&now-M.p5[0][0]>60000)M.p5.shift();
   const ch=(p-M.p5[0][1])/M.p5[0][1]*100;
-  if(S.started&&Math.abs(ch)>=1&&now-M.lastMove>300000){M.lastMove=now;
-    say(`تنبيه: البيتكوين ${ch>0?'يرتفع':'يهبط'} بقوة، بنسبة ${pct(ch)} في المئة خلال دقائق، والسعر الآن ${Math.round(p)} دولاراً.`,2)}
+  if(S.started&&Math.abs(ch)>=0.2&&now-M.lastMove>90000){M.lastMove=now;
+    say(`انتبهوا: البيتكوين ${ch>0?'يقفز':'يهبط'} بسرعة، بنسبة ${pct(ch)} في المئة خلال دقيقةٍ واحدة، والسعر الآن ${Math.round(p)} دولاراً.`,2)}
 }
 
 /* ---------- البدء ---------- */
