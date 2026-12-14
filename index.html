@@ -208,6 +208,7 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Cairo
   <label class="vsel">مفتاح Azure Speech: <input id="azk" type="password" placeholder="اختياري: صوت حامد الطبيعي" autocomplete="off"></label>
   <label class="vsel">منطقة Azure: <input id="azr" type="text" placeholder="westeurope" autocomplete="off" dir="ltr"></label>
   <label class="vsel">مفتاح Google Cloud: <input id="key" type="password" placeholder="اختياري: للصوت الطبيعي" autocomplete="off"></label>
+  <label class="vsel">مفتاح CoinMarketCal: <input id="cmk" type="password" placeholder="اختياري: للأحداث القادمة" autocomplete="off"></label>
   <label class="vsel">مفتاح CryptoPanic: <input id="cpk" type="password" placeholder="اختياري" autocomplete="off"></label>
   <label class="vsel"><input id="frc" type="checkbox"> ترجمة فرنسية (Lina)</label>
   <button id="go">ابدأ البث</button>
@@ -506,23 +507,41 @@ async function loadMarket(){
 }
 async function rss(url){
   try{const d=await j('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(url));if(d.status==='ok'&&d.items&&d.items.length)return d.items.map(x=>({id:x.guid||x.link,t:x.title}))}catch(e){}
-  try{const r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(url));const x=new DOMParser().parseFromString(await r.text(),'text/xml');
-    return [...x.querySelectorAll('item')].map(i=>({id:(i.querySelector('link')||{}).textContent,t:(i.querySelector('title')||{}).textContent}))}catch(e){}
+  for(const px of['https://api.allorigins.win/raw?url=','https://api.codetabs.com/v1/proxy/?quest=']){
+    try{const r=await fetch(px+encodeURIComponent(url));if(!r.ok)continue;const x=new DOMParser().parseFromString(await r.text(),'text/xml');
+      const it=[...x.querySelectorAll('item')].map(i=>({id:(i.querySelector('guid')||i.querySelector('link')||{}).textContent,t:(i.querySelector('title')||{}).textContent}));if(it.length)return it}catch(e){}
+  }
   return [];
 }
-const SRC=[['كوين ديسك','https://www.coindesk.com/arc/outboundfeeds/rss/?outputType=xml'],['كوين تلغراف','https://cointelegraph.com/rss']];
+const SRC=[['كوين ديسك','https://www.coindesk.com/arc/outboundfeeds/rss/?outputType=xml'],['ذا بلوك','https://www.theblock.co/rss.xml'],['كوين تلغراف','https://cointelegraph.com/rss']];
+let CMK=LS.get('kh_cmk');
+async function cmcNews(){
+  try{const d=await j('https://pro-api.coinmarketcap.com/trial-pro-api/v1/content/latest?limit=10&news_type=news&language=en');
+    return (d.data||[]).map(x=>({id:'cmc'+(x.id||x.title),t:x.title}))}catch(e){return []}
+}
+async function calEvents(){
+  if(!CMK)return [];
+  try{const r=await fetch('https://developers.coinmarketcal.com/v1/events?max=10',{headers:{'x-api-key':CMK,'Accept':'application/json'}});if(!r.ok)return [];
+    const d=await r.json();return (d.body||[]).map(e=>{const dt=new Date(e.date_event);const coin=(e.coins&&e.coins[0]&&e.coins[0].name)||'';
+      return {id:'cal'+e.id,t:(e.title&&(e.title.en||e.title))||'',pre:`حدثٌ قادم${coin?' لعملة '+coin:''}، بتاريخ ${dt.toLocaleDateString('ar',{day:'numeric',month:'long'})}: `}})}catch(e){return []}
+}
 async function loadNews(){
   const all=[];
-  for(const [n,u] of SRC){const it=await rss(u);it.slice(0,6).forEach(x=>all.push({...x,src:n}))}
+  for(const [n,u] of SRC){const it=await rss(u);it.slice(0,8).forEach(x=>all.push({...x,src:n}))}
+  (await cmcNews()).forEach(x=>all.push({...x,src:'كوين ماركت كاب'}));
+  (await calEvents()).forEach(x=>all.push({...x,src:'كوين ماركت كال'}));
   if(CPK){try{const d=await j('https://cryptopanic.com/api/developer/v2/posts/?auth_token='+encodeURIComponent(CPK)+'&public=true&kind=news');
     (d.results||[]).slice(0,8).forEach(x=>all.push({id:'cp'+(x.id||x.title),t:x.title,src:'كريبتو بانيك'}))}catch(e){}}
   for(const x of all){if(!x.t||M.news.some(y=>y.id===x.id))continue;
-    let t=x.t.trim();if(!/[؀-ۿ]/.test(t))t=await trTo(t,'ar');if(t)M.news.unshift({id:x.id,t,src:x.src,said:0})}
-  M.news=M.news.slice(0,60);
+    let t=x.t.trim();if(!/[؀-ۿ]/.test(t))t=await trTo(t,'ar');if(t)M.news.push({id:x.id,t:(x.pre||'')+t,src:x.src,said:0,at:Date.now()})}
+  M.news=M.news.slice(-120);
 }
 const pct=v=>Math.abs(v).toFixed(1).replace(/\.0$/,'');
 const big=v=>Math.abs(v)>=1;
-const nextNews=()=>{const n=M.news.find(x=>!x.said);if(!n)return null;n.said=1;return `نقلاً عن ${n.src}: ${n.t}`};
+let NSI=0;
+function pickNews(){const srcs=[...new Set(M.news.map(x=>x.src))];if(!srcs.length)return null;
+  for(let k=0;k<srcs.length;k++){const sr=srcs[NSI++%srcs.length];const c=M.news.filter(x=>x.src===sr&&!x.said);if(c.length){const n=c[c.length-1];n.said=1;return n}}return null}
+const nextNews=()=>{const n=pickNews();return n?`نقلاً عن ${n.src}: ${n.t}`:null};
 const TALK=[
   nextNews,
   ()=>big(S.chg)?`يتداول البيتكوين الآن عند ${Math.round(S.price)} دولاراً، ${S.chg>0?'مرتفعاً':'منخفضاً'} بنسبة ${pct(S.chg)} في المئة خلال الساعات الأربع والعشرين الماضية.`:`يتداول البيتكوين الآن قرب ${Math.round(S.price)} دولاراً، في حركةٍ هادئةٍ دون تغيّرٍ كبير.`,
@@ -576,7 +595,7 @@ function sayMany(a){if(!S.started)return;Q.unshift(...a.filter(Boolean));next()}
 function bulletin(){
   SFX.news();greet();
   const d=new Date(),hh=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-  const n=M.news.find(x=>!x.said)||M.news[0];if(n)n.said=1;
+  const n=pickNews()||M.news[M.news.length-1];
   const g=M.gain[0];
   const rows=[['البيتكوين','$'+fmt(S.price)+(big(S.chg)?' ('+(S.chg>0?'+':'−')+pct(S.chg)+'%)':'')],
     M.fng?['الخوف والطمع',M.fng.v+' · '+M.fng.c]:null,
@@ -631,9 +650,9 @@ function greet(){if(!S.started)return;const g=$('greet');g.classList.remove('sho
 
 /* ---------- البدء ---------- */
 if(DEMO)demo();else{loadK();spot();fut()}
-$('key').value=KEY;$('azk').value=AZK;$('azr').value=AZR;$('cpk').value=CPK;$('frc').checked=!!LS.get('kh_fr');loadMarket();loadNews();setInterval(loadMarket,5*60000);setInterval(loadNews,10*60000);
+$('key').value=KEY;$('azk').value=AZK;$('azr').value=AZR;$('cpk').value=CPK;$('cmk').value=CMK;$('frc').checked=!!LS.get('kh_fr');loadMarket();loadNews();setInterval(loadMarket,5*60000);setInterval(loadNews,10*60000);
 $('go').addEventListener('click',async()=>{
-  engine=$('eng').value;const k=$('key').value.trim();if(k){KEY=k;LS.set('kh_key',k)}const az=$('azk').value.trim();if(az){AZK=az;LS.set('kh_azk',az)}const ar2=$('azr').value.trim();if(ar2){AZR=ar2;LS.set('kh_azr',ar2)}const c2=$('cpk').value.trim();if(c2){CPK=c2;LS.set('kh_cpk',c2)}FR=$('frc').checked;LS.set('kh_fr',FR?'1':'');document.body.classList.toggle('fr-on',FR);pickVoice();loadNews();S.started=true;S.t0=Date.now();$('ov').style.display='none';
+  engine=$('eng').value;const k=$('key').value.trim();if(k){KEY=k;LS.set('kh_key',k)}const az=$('azk').value.trim();if(az){AZK=az;LS.set('kh_azk',az)}const ar2=$('azr').value.trim();if(ar2){AZR=ar2;LS.set('kh_azr',ar2)}const c3=$('cmk').value.trim();if(c3){CMK=c3;LS.set('kh_cmk',c3)}const c2=$('cpk').value.trim();if(c2){CPK=c2;LS.set('kh_cpk',c2)}FR=$('frc').checked;LS.set('kh_fr',FR?'1':'');document.body.classList.toggle('fr-on',FR);pickVoice();loadNews();S.started=true;S.t0=Date.now();$('ov').style.display='none';
   try{await document.documentElement.requestFullscreen()}catch(e){}
   try{if(navigator.wakeLock){let wl=await navigator.wakeLock.request('screen');document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible')try{wl=await navigator.wakeLock.request('screen')}catch(e){}})}}catch(e){}
   try{speechSynthesis.cancel()}catch(e){}
