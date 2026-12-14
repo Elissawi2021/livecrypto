@@ -258,7 +258,7 @@ async function cloudAudio(t,lang){
   }
   return null;
 }
-function playUrl(u){return new Promise(res=>{au.src=u;au.onended=()=>res(true);au.onerror=()=>res(false);const p=au.play();if(p)p.catch(()=>res(false))})}
+function playUrl(u,deep){return new Promise(res=>{au.src=u;try{au.preservesPitch=!deep;au.mozPreservesPitch=!deep;au.webkitPreservesPitch=!deep}catch(e){}au.playbackRate=deep?.84:1;au.onplay=()=>{au.playbackRate=deep?.84:1};au.onended=()=>res(true);au.onerror=()=>res(false);const p=au.play();if(p)p.catch(()=>res(false))})}
 function chunks(t){
   const out=[];let cur='';
   for(let p of t.split(/(?<=[.،؟!:؛?])\s+/)){
@@ -268,7 +268,7 @@ function chunks(t){
   if(cur)out.push(cur);return out;
 }
 function browserSay(t,v){return new Promise(res=>{if(!v||!('speechSynthesis' in window))return setTimeout(()=>res(true),1500+t.length*60);
-  const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.onend=()=>res(true);u.onerror=()=>res(false);speechSynthesis.speak(u);
+  const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;if(/^ar/i.test(v.lang))u.pitch=.7;u.onend=()=>res(true);u.onerror=()=>res(false);speechSynthesis.speak(u);
   setTimeout(()=>{if(!speechSynthesis.speaking)res(true)},4000)})}
 async function speak(t,lang){
   const m=mode();
@@ -276,7 +276,7 @@ async function speak(t,lang){
   if(m==='azure'&&AZK){const u=await azureAudio(t,lang);if(u&&await playUrl(u))return;}
   if(m==='cloud'&&KEY){const u=await cloudAudio(t,lang);if(u&&await playUrl(u))return;}
   if(m==='browser'){return browserSay(t,lang==='fr'?frVoice:voice)}
-  for(const c of chunks(t)){const ok=await playUrl('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+lang+'&q='+encodeURIComponent(c));if(!ok){gErr++;break}}
+  for(const c of chunks(t)){const ok=await playUrl('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+lang+'&q='+encodeURIComponent(c),lang==='ar');if(!ok){gErr++;break}}
 }
 async function trTo(t,tl){
   if(KEY){try{const r=await fetch('https://translation.googleapis.com/language/translate/v2?key='+encodeURIComponent(KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:t,target:tl,format:'text'})});
