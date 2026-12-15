@@ -12,7 +12,7 @@
 *{box-sizing:border-box;min-width:0;margin:0}
 html,body{height:100%;background:radial-gradient(ellipse at 50% 0%,#1c0d3a 0%,var(--bg) 60%);color:var(--ink);font:15px/1.45 Cairo,Tahoma,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
 .n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
-.app{height:100dvh;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto auto;gap:6px;padding:max(8px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom))}
+.app{height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto auto;gap:6px;padding:max(8px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom))}
 .box{background:var(--pn);border:1px solid var(--ln);border-radius:12px;box-shadow:0 0 14px rgba(168,85,247,.12),inset 0 0 0 1px rgba(168,85,247,.06)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -40,15 +40,14 @@ html,body{height:100%;background:radial-gradient(ellipse at 50% 0%,#1c0d3a 0%,va
   <div class="px"><b class="n" id="pr">—</b><span class="n" id="ch">BTC/USDT</span><span class="gld" id="gold"></span></div>
 </header>
 <style>
-.nb{display:flex;align-items:center;gap:8px;overflow:hidden;height:26px;border:1px solid var(--ln);border-radius:8px;background:#0d0719}
-.nb b{flex:none;background:#ff7a1a;color:#140700;font-weight:800;font-size:12px;padding:3px 10px;border-radius:7px 0 0 7px;height:100%;display:grid;place-items:center}
+.nb{display:flex;align-items:center;gap:8px;overflow:hidden;height:36px;border:1px solid var(--ln);border-radius:8px;background:#0d0719}
+.nb b{flex:none;background:#ff7a1a;color:#140700;font-weight:800;font-size:15px;padding:3px 10px;border-radius:7px 0 0 7px;height:100%;display:grid;place-items:center}
 .nb div{flex:1;overflow:hidden;white-space:nowrap;position:relative;height:100%}
-.nb span{position:absolute;top:2px;right:0;font-size:13.5px;color:#e6defc;white-space:nowrap;animation:nm 90s linear infinite}
+.nb span{position:absolute;top:3px;left:0;font-size:17px;font-weight:600;color:#f3eeff;white-space:nowrap;will-change:transform}
 @keyframes nm{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
 .stt{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mu);padding:0 4px}
 .stt b{font-weight:800}
 </style>
-<div class="nb"><div><span id="nws">جارٍ جلب آخر الأخبار…</span></div><b>أخبار</b></div>
 
 <style>
 .call{padding:6px 10px}
@@ -171,6 +170,7 @@ html,body{height:100%;background:radial-gradient(ellipse at 50% 0%,#1c0d3a 0%,va
 @keyframes mq{to{transform:translateX(-50%)}}
 .disc{color:var(--mu);font-size:11.5px;text-align:center;direction:rtl}
 </style>
+<div class="nb"><div id="nbw"><span id="nws">جارٍ جلب آخر الأخبار…</span></div><b>أخبار</b></div>
 <footer><div class="tick"><div id="tk">ETH · SOL · BNB · XRP · DOGE</div></div><p class="disc">محتوى تعليمي وترفيهي — ليس نصيحة مالية</p></footer>
 </div>
 
@@ -702,7 +702,7 @@ function greet(){if(!S.started)return;const g=$('greet');g.classList.remove('sho
 
 /* ---------- شريط الأخبار والحالة والسيولة ---------- */
 const FLOW=[];
-function renderNewsBar(){const it=M.news.slice(-10).reverse();if(!it.length)return;const sp=$('nws');sp.textContent=it.map(x=>x.src+': '+x.t).join('   ◆   ');sp.style.animationDuration=Math.max(60,sp.textContent.length/9)+'s'}
+function renderNewsBar(){const it=M.news.slice(-10).reverse();if(!it.length)return;const sp=$('nws');const t=it.map(x=>x.src+': '+x.t).join('   ◆   ');if(NB.x>NB.cw-20||!NB.started)sp.textContent=t;else NB.pending=t}
 function renderStatus(){
   $('mk').textContent=S.chg>=1?'صاعدة':S.chg<=-1?'هابطة':'متذبذبة';$('mk').style.color=S.chg>=1?'var(--up)':S.chg<=-1?'var(--dn)':'var(--gd)';
   if(M.fng)$('fg').textContent=M.fng.v+' · '+M.fng.c;
@@ -735,6 +735,16 @@ async function startCam(){
     if(ME){Q.length=0;tok++;talking=false;try{au.pause();speechSynthesis.cancel()}catch(e){}document.body.classList.remove('talk','frtalk');$('sb').textContent='🎙 ديدي العيساوي يتحدث الآن…'}
     else{S.lastSpeak=0}});
 }
+
+/* شريط الأخبار: يتحرك من اليسار إلى اليمين فيظهر أول الجملة أولاً */
+const NB={x:0,cw:0,started:false,pending:null,last:0,speed:38};
+function nbLoop(t){const sp=$('nws'),wrap=$('nbw');const dt=NB.last?Math.min(.1,(t-NB.last)/1000):0;NB.last=t;
+  NB.cw=wrap.clientWidth;const sw=sp.offsetWidth;
+  if(!NB.started){NB.x=-sw;NB.started=true}
+  NB.x+=NB.speed*dt;
+  if(NB.x>NB.cw){if(NB.pending){sp.textContent=NB.pending;NB.pending=null}NB.x=-sp.offsetWidth}
+  sp.style.transform='translateX('+NB.x.toFixed(1)+'px)';requestAnimationFrame(nbLoop)}
+requestAnimationFrame(nbLoop);
 
 /* ---------- البدء ---------- */
 if(DEMO)demo();else{loadK();spot();fut();loadDepth();setInterval(loadDepth,10000)}
