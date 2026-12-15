@@ -200,6 +200,16 @@ html,body{height:100%;background:radial-gradient(ellipse at 50% 0%,#1c0d3a 0%,va
 </style>
 <canvas id="cf"></canvas>
 <style>
+.cam{position:fixed;top:118px;left:10px;width:38vw;max-width:220px;aspect-ratio:3/4;border-radius:16px;overflow:hidden;z-index:6;border:2px solid var(--neon);box-shadow:0 0 22px rgba(168,85,247,.55);background:#000;display:none;touch-action:none}
+.cam.on{display:block}
+.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.cam .nm{position:absolute;bottom:0;left:0;right:0;padding:4px 8px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:12px;font-weight:800;color:#fff;text-align:center;white-space:nowrap}
+.cam .mic{position:absolute;top:6px;right:6px;background:var(--dn);color:#fff;font-size:11px;font-weight:800;border-radius:8px;padding:2px 8px;display:none}
+.cam.me .mic{display:block}.cam.me{border-color:var(--dn);box-shadow:0 0 22px rgba(255,77,109,.6)}
+</style>
+<div class="cam" id="cam"><video id="cv2" autoplay muted playsinline></video><span class="mic">🎙 المقدّم يتكلم</span><div class="nm">ديدي العيساوي</div></div>
+
+<style>
 .bul .term{font-size:30px;font-weight:800;color:var(--ink);margin-top:6px}
 .bul .def{-webkit-line-clamp:5;font-size:17px;color:#cfe3da}
 .greet{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);z-index:9;pointer-events:none;opacity:0;text-align:center;white-space:nowrap}
@@ -221,6 +231,7 @@ html,body{height:100%;background:radial-gradient(ellipse at 50% 0%,#1c0d3a 0%,va
   <label class="vsel">مفتاح CoinMarketCal: <input id="cmk" type="password" placeholder="اختياري: للأحداث القادمة" autocomplete="off"></label>
   <label class="vsel">مفتاح CryptoPanic: <input id="cpk" type="password" placeholder="اختياري" autocomplete="off"></label>
   <label class="vsel"><input id="frc" type="checkbox"> ترجمة فرنسية (Lina)</label>
+  <label class="vsel"><input id="camc" type="checkbox"> إظهار كاميرا وجهي في البث</label>
   <button id="go">ابدأ البث</button>
 </div>
 
@@ -295,7 +306,7 @@ async function trTo(t,tl){
   try{const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+tl+'&dt=t&q='+encodeURIComponent(t));const d=await r.json();return d[0].map(x=>x[0]).join('')}catch(e){return null}
 }
 function say(t,pri=1){
-  if(!S.started||!t)return;
+  if(!S.started||!t||ME)return;
   if(pri===0&&(talking||Q.length))return;
   if(pri===1&&Q.length>=2)return;
   if(pri>=2)Q.unshift(t);else Q.push(t);
@@ -632,7 +643,7 @@ function confetti(){if(RM)return;const c=$('cf'),x=c.getContext('2d');c.width=in
     if(t-t0<3500)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})(t0)}
 /* ---------- نشرة كل 15 دقيقة ---------- */
 const BUL={next:0};
-function sayMany(a){if(!S.started)return;Q.unshift(...a.filter(Boolean));next()}
+function sayMany(a){if(!S.started||ME)return;Q.unshift(...a.filter(Boolean));next()}
 function bulletin(){
   SFX.news();greet();
   const d=new Date(),hh=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
@@ -707,11 +718,29 @@ async function loadDepth(){
   }
 }
 
+/* ---------- كاميرا المقدّم ---------- */
+let ME=false;
+async function startCam(){
+  const box=$('cam');
+  try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:960}},audio:false});
+    $('cv2').srcObject=st;box.classList.add('on');
+  }catch(e){$('sb').textContent='تعذّر تشغيل الكاميرا. اسمح لـ Chrome باستعمال الكاميرا ثم أعد المحاولة.';return}
+  try{const sp=JSON.parse(LS.get('kh_campos')||'null');if(sp){box.style.left=sp.x+'px';box.style.top=sp.y+'px'}}catch(e){}
+  let dx=0,dy=0,drag=false,moved=false;
+  box.addEventListener('pointerdown',e=>{drag=true;moved=false;dx=e.clientX-box.offsetLeft;dy=e.clientY-box.offsetTop;box.setPointerCapture(e.pointerId)});
+  box.addEventListener('pointermove',e=>{if(!drag)return;const x=Math.max(0,Math.min(innerWidth-box.offsetWidth,e.clientX-dx)),y=Math.max(0,Math.min(innerHeight-box.offsetHeight,e.clientY-dy));
+    if(Math.abs(x-box.offsetLeft)+Math.abs(y-box.offsetTop)>3)moved=true;box.style.left=x+'px';box.style.top=y+'px'});
+  box.addEventListener('pointerup',()=>{drag=false;if(moved){LS.set('kh_campos',JSON.stringify({x:box.offsetLeft,y:box.offsetTop}));return}
+    ME=!ME;box.classList.toggle('me',ME);
+    if(ME){Q.length=0;tok++;talking=false;try{au.pause();speechSynthesis.cancel()}catch(e){}document.body.classList.remove('talk','frtalk');$('sb').textContent='🎙 ديدي العيساوي يتحدث الآن…'}
+    else{S.lastSpeak=0}});
+}
+
 /* ---------- البدء ---------- */
 if(DEMO)demo();else{loadK();spot();fut();loadDepth();setInterval(loadDepth,10000)}
-$('key').value=KEY;$('azk').value=AZK;$('azr').value=AZR;$('cpk').value=CPK;$('cmk').value=CMK;$('frc').checked=!!LS.get('kh_fr');loadMarket();loadNews();setInterval(loadMarket,5*60000);setInterval(loadNews,10*60000);
+$('key').value=KEY;$('azk').value=AZK;$('azr').value=AZR;$('cpk').value=CPK;$('cmk').value=CMK;$('frc').checked=!!LS.get('kh_fr');$('camc').checked=!!LS.get('kh_cam');loadMarket();loadNews();setInterval(loadMarket,5*60000);setInterval(loadNews,10*60000);
 $('go').addEventListener('click',async()=>{
-  engine=$('eng').value;const k=$('key').value.trim();if(k){KEY=k;LS.set('kh_key',k)}const az=$('azk').value.trim();if(az){AZK=az;LS.set('kh_azk',az)}const ar2=$('azr').value.trim();if(ar2){AZR=ar2;LS.set('kh_azr',ar2)}const c3=$('cmk').value.trim();if(c3){CMK=c3;LS.set('kh_cmk',c3)}const c2=$('cpk').value.trim();if(c2){CPK=c2;LS.set('kh_cpk',c2)}FR=$('frc').checked;LS.set('kh_fr',FR?'1':'');document.body.classList.toggle('fr-on',FR);pickVoice();loadNews();S.started=true;S.t0=Date.now();$('ov').style.display='none';
+  if($('camc').checked)startCam();LS.set('kh_cam',$('camc').checked?'1':'');engine=$('eng').value;const k=$('key').value.trim();if(k){KEY=k;LS.set('kh_key',k)}const az=$('azk').value.trim();if(az){AZK=az;LS.set('kh_azk',az)}const ar2=$('azr').value.trim();if(ar2){AZR=ar2;LS.set('kh_azr',ar2)}const c3=$('cmk').value.trim();if(c3){CMK=c3;LS.set('kh_cmk',c3)}const c2=$('cpk').value.trim();if(c2){CPK=c2;LS.set('kh_cpk',c2)}FR=$('frc').checked;LS.set('kh_fr',FR?'1':'');document.body.classList.toggle('fr-on',FR);pickVoice();loadNews();S.started=true;S.t0=Date.now();$('ov').style.display='none';
   try{await document.documentElement.requestFullscreen()}catch(e){}
   try{if(navigator.wakeLock){let wl=await navigator.wakeLock.request('screen');document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible')try{wl=await navigator.wakeLock.request('screen')}catch(e){}})}}catch(e){}
   try{speechSynthesis.cancel()}catch(e){}
