@@ -92,8 +92,8 @@ html,body{height:100%;background:radial-gradient(ellipse at 50% 0%,#1c0d3a 0%,va
 .mc.hot{border-color:var(--gd);box-shadow:0 0 22px rgba(255,204,51,.6)}
 </style>
 <div class="minis" id="minis">
-  <div class="mc box" id="mc-ETH"><div class="nm2">الإيثريوم<small>ETH · 1H</small></div><div><div class="pr2 n">—</div><div class="ch2 n">—</div></div><canvas></canvas></div>
-  <div class="mc box" id="mc-SOL"><div class="nm2">سولانا<small>SOL · 1H</small></div><div><div class="pr2 n">—</div><div class="ch2 n">—</div></div><canvas></canvas></div>
+  <div class="mc box" id="mc-ETH"><div class="nm2">الإيثريوم<small>ETH · 4H</small></div><div><div class="pr2 n">—</div><div class="ch2 n">—</div></div><canvas></canvas></div>
+  <div class="mc box" id="mc-SOL"><div class="nm2">سولانا<small>SOL · 4H</small></div><div><div class="pr2 n">—</div><div class="ch2 n">—</div></div><canvas></canvas></div>
 </div>
 <div class="stt" id="stt"><span>حالة السوق: <b id="mk">—</b></span><span>الخوف والطمع: <b id="fg">—</b></span><span>العقود المفتوحة: <b id="oi" class="n">—</b></span><span>تصفيات 5 د: <b id="lql" style="color:var(--up)">—</b> / <b id="lqs" style="color:var(--dn)">—</b></span></div>
 
@@ -409,6 +409,18 @@ function paint(){
   cx.font='11px Cairo,sans-serif';cx.textAlign='left';cx.lineWidth=1;
   const st=niceStep((hi-lo)/5);
   for(let v=Math.ceil(lo/st)*st;v<hi;v+=st){const y=Y(v);cx.strokeStyle='rgba(200,180,255,.07)';cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke();const near=[S.price,...(c?[c.up,c.dn]:[])].some(q=>Math.abs(Y(q)-y)<16);if(!near){cx.fillStyle='rgba(220,210,255,.45)';cx.fillText(fmt(v),W+6,y+4)}}
+  /* الدعوم والمقاومات */
+  {const piv=[];for(let i=3;i<cs.length-3;i++){const k=cs[i];let hiP=true,loP=true;for(let d=1;d<=3;d++){if(cs[i-d].h>=k.h||cs[i+d].h>k.h)hiP=false;if(cs[i-d].l<=k.l||cs[i+d].l<k.l)loP=false}
+      if(hiP)piv.push(k.h);if(loP)piv.push(k.l)}
+    const cl=[];for(const p of piv.sort((a,b)=>a-b)){const L=cl.at(-1);if(L&&Math.abs(p-L.p)/L.p<.006){L.p=(L.p*L.n+p)/(L.n+1);L.n++}else cl.push({p,n:1})}
+    const P=S.price,pick=(arr)=>{const out=[];for(const z of arr){if(out.every(o=>Math.abs(o.p-z.p)/P>.012))out.push(z);if(out.length===2)break}return out};
+    const res=pick(cl.filter(z=>z.p>P*1.003).sort((a,b)=>a.p-b.p)),sup=pick(cl.filter(z=>z.p<P*.997).sort((a,b)=>b.p-a.p));
+    cx.font='bold 10.5px Cairo,sans-serif';
+    for(const[arr,col,name]of[[res,'255,77,109','مقاومة'],[sup,'46,229,157','دعم']])for(const z of arr){if(z.p<lo||z.p>hi)continue;const y=Y(z.p),th=Math.max(6,Math.abs(Y(z.p*.998)-Y(z.p*1.002)));
+      cx.fillStyle=`rgba(${col},.16)`;cx.fillRect(0,y-th/2,W,th);cx.strokeStyle=`rgba(${col},.85)`;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke();cx.lineWidth=1;
+      const t=name+(z.n>1?' ×'+z.n:''),tw=cx.measureText(t).width+10;cx.fillStyle=`rgba(${col},.9)`;cx.fillRect(4,y-8,tw,16);cx.fillStyle='#0a0516';cx.direction='rtl';cx.textAlign='right';cx.fillText(t,4+tw-5,y+4);cx.direction='ltr';cx.textAlign='left';
+      cx.fillStyle=`rgba(${col},1)`;cx.fillText(fmt(z.p),tw+10,y+4)}
+    S.sr={res,sup}}
   /* المنطقة الأرجح */
   if(c){const fav=c.pu>=50?c.up:c.dn,fp=Math.max(c.pu,100-c.pu),y=Y(fav);cx.fillStyle='rgba(255,204,51,.16)';cx.fillRect(0,y-11,W,22);
     cx.font='bold 11px Cairo,sans-serif';const t='المنطقة الأرجح',n=fp+'%';const tw=cx.measureText(t).width,nw=cx.measureText(n).width,bw=tw+nw+18,x0=W*.62-bw;
@@ -425,7 +437,7 @@ function paint(){
     const ex=W-cw/2,ey=Y(S.price),sx=W*.05,sy=S.bolt.up?h*.9:h*.1;cx.strokeStyle=`rgba(200,170,255,${(1-t).toFixed(2)})`;cx.lineWidth=2.5;cx.shadowColor='#a855f7';cx.shadowBlur=18;
     for(let b=0;b<2;b++){cx.beginPath();cx.moveTo(sx,sy);for(let i=1;i<=14;i++){const f=i/14;cx.lineTo(sx+(ex-sx)*f+(i<14?(Math.random()-.5)*18:0),sy+(ey-sy)*f+(i<14?(Math.random()-.5)*26:0))}cx.stroke()}
     cx.shadowBlur=0;cx.lineWidth=1;dirty=true}}
-  cx.font='bold 11px Cairo,sans-serif';cx.fillStyle='rgba(220,210,255,.75)';cx.textAlign='left';cx.fillText('BTC/USDT · 1H',8,14);cx.textAlign='left';
+  cx.font='bold 11px Cairo,sans-serif';cx.fillStyle='rgba(220,210,255,.75)';cx.textAlign='left';cx.textAlign='center';cx.fillText('BTC/USDT · 4H',W/2,h-6);cx.textAlign='left';
   const py=Y(S.price);cx.setLineDash([3,3]);cx.strokeStyle='#ffcc33';cx.beginPath();cx.moveTo(0,py);cx.lineTo(W,py);cx.stroke();cx.setLineDash([]);
   cx.fillStyle='#ffcc33';cx.fillRect(W+2,py-10,R-4,20);cx.fillStyle='#0a0516';cx.font='bold 11px Cairo,sans-serif';cx.fillText(fmt(S.price),W+6,py+4);
 }
@@ -515,19 +527,19 @@ setInterval(()=>{
 function net(ok,txt){$('net').classList.toggle('on',ok);$('nt').textContent=txt}
 async function loadK(){
   for(const h of['https://api.binance.com','https://data-api.binance.vision']){
-    try{const r=await fetch(h+'/api/v3/klines?symbol=BTCUSDT&interval=1h&limit=72');if(!r.ok)continue;
+    try{const r=await fetch(h+'/api/v3/klines?symbol=BTCUSDT&interval=4h&limit=90');if(!r.ok)continue;
       const a=await r.json();S.candles=a.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]}));onPrice(S.candles.at(-1).c);return}catch(e){}
   }
 }
 const HOSTS=['wss://stream.binance.com:9443','wss://data-stream.binance.vision'];let hi=0;
-const STREAMS=['btcusdt@kline_1h','ethusdt@kline_1h','solusdt@kline_1h','btcusdt@aggTrade','btcusdt@depth20@1000ms','btcusdt@ticker','paxgusdt@miniTicker',...ALTS.map(a=>a.toLowerCase()+'usdt@miniTicker')].join('/');
+const STREAMS=['btcusdt@kline_4h','ethusdt@kline_4h','solusdt@kline_4h','btcusdt@aggTrade','btcusdt@depth20@1000ms','btcusdt@ticker','paxgusdt@miniTicker',...ALTS.map(a=>a.toLowerCase()+'usdt@miniTicker')].join('/');
 function spot(){
   let got=false,ws;
   try{ws=new WebSocket(HOSTS[hi%2]+'/stream?streams='+STREAMS)}catch(e){hi++;setTimeout(spot,3000);return}
   ws.onmessage=e=>{if(!got){got=true;net(true,'متصل ببيانات باينانس')}
     const m=JSON.parse(e.data),s=m.stream,d=m.data;
-    if(s==='ethusdt@kline_1h'||s==='solusdt@kline_1h'){const k=d.k;miniK(s.startsWith('eth')?'ETH':'SOL',{t:k.t,c:+k.c})}
-    else if(s.endsWith('@kline_1h')){const k=d.k;onCandle({t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c})}
+    if(s==='ethusdt@kline_4h'||s==='solusdt@kline_4h'){const k=d.k;miniK(s.startsWith('eth')?'ETH':'SOL',{t:k.t,c:+k.c})}
+    else if(s.endsWith('@kline_4h')){const k=d.k;onCandle({t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c})}
     else if(s.endsWith('@aggTrade'))onTrade(+d.p,+d.q,!d.m,d.T);
     else if(s.includes('@depth20')){S.b=d.bids.map(x=>[+x[0],+x[1]]);S.a=d.asks.map(x=>[+x[0],+x[1]]);renderBook()}
     else if(s==='btcusdt@ticker'){S.chg=+d.P;renderTop()}
@@ -546,7 +558,7 @@ setInterval(renderAlts,4000);
 function demo(){
   $('dm').style.display='block';net(true,'وضع تجريبي');
   let p=48000,t=Date.now()-80*60000;
-  for(let i=0;i<72;i++){const o=p;p+=(Math.random()-.5)*420;S.candles.push({t,o,h:Math.max(o,p)+Math.random()*160,l:Math.min(o,p)-Math.random()*160,c:p});t+=3600000}
+  for(let i=0;i<90;i++){const o=p;p+=(Math.random()-.5)*900+Math.sin(i/9)*350;S.candles.push({t,o,h:Math.max(o,p)+Math.random()*350,l:Math.min(o,p)-Math.random()*350,c:p});t+=14400000}
   onPrice(p);S.chg=1.8;S.alts.PAXG={c:2650,p:.4};
   {let e=1475,so=58.1,t=Date.now()-60*60000;for(let i=0;i<60;i++){e+=(Math.random()-.5)*4;so+=(Math.random()-.5)*.3;MINI.ETH.k.push({t,c:e});MINI.SOL.k.push({t,c:so});t+=60000}
    setInterval(()=>{const now=Date.now();for(const[sym,amp]of[['ETH',4],['SOL',.35]]){const L=MINI[sym].k.at(-1);const c=L.c+(Math.random()-.48)*amp*(Math.random()<.03?8:1);miniK(sym,{t:now-L.t>15000?now:L.t,c});S.alts[sym].c=c}},1500)}
@@ -765,7 +777,7 @@ requestAnimationFrame(nbLoop);
 
 /* ---------- بطاقات الإيثريوم وسولانا ---------- */
 const MINI={ETH:{k:[],hot:0,p2:[],name:'الإيثريوم'},SOL:{k:[],hot:0,p2:[],name:'سولانا'}};
-function miniK(sym,k){const m=MINI[sym],L=m.k.at(-1);if(L&&L.t===k.t)m.k[m.k.length-1]=k;else{m.k.push(k);if(m.k.length>48)m.k.shift()}
+function miniK(sym,k){const m=MINI[sym],L=m.k.at(-1);if(L&&L.t===k.t)m.k[m.k.length-1]=k;else{m.k.push(k);if(m.k.length>42)m.k.shift()}
   const now=Date.now();m.p2.push([now,k.c]);while(m.p2.length&&now-m.p2[0][0]>120000)m.p2.shift();if(m.p2.length>3){const ch=(k.c-m.p2[0][1])/m.p2[0][1]*100;
     if(Math.abs(ch)>=0.5&&Date.now()-m.hot>180000){m.hot=Date.now();const el=$('mc-'+sym);el.classList.add('hot');setTimeout(()=>el.classList.remove('hot'),6000);
       SFX.alert();say(`تنبيه: ${m.name} ${ch>0?'يرتفع':'يهبط'} بسرعة، بنسبة ${pct(ch)} في المئة خلال دقيقتين.`,2)}}}
@@ -778,7 +790,7 @@ function drawMini(){for(const sym of['ETH','SOL']){const m=MINI[sym],el=$('mc-'+
   g.strokeStyle=col;g.lineWidth=1.8;g.shadowColor=col;g.shadowBlur=6;g.stroke();g.shadowBlur=0;g.lineTo(w,h);g.lineTo(0,h);g.closePath();g.fillStyle=up?'rgba(46,229,157,.12)':'rgba(255,77,109,.12)';g.fill()}}
 setInterval(drawMini,2000);
 async function loadMiniK(){for(const sym of['ETH','SOL'])for(const hst of['https://api.binance.com','https://data-api.binance.vision']){
-  try{const a=await j(hst+'/api/v3/klines?symbol='+sym+'USDT&interval=1h&limit=48');MINI[sym].k=a.map(k=>({t:k[0],c:+k[4]}));break}catch(e){}}drawMini()}
+  try{const a=await j(hst+'/api/v3/klines?symbol='+sym+'USDT&interval=4h&limit=42');MINI[sym].k=a.map(k=>({t:k[0],c:+k[4]}));break}catch(e){}}drawMini()}
 
 /* ---------- البدء ---------- */
 if(DEMO)demo();else{loadK();spot();fut();loadMiniK();loadDepth();setInterval(loadDepth,10000)}
