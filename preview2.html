@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تجربة: البيتكوين مع الإيثريوم وسولانا</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07040f;--pn:#120a22;--ln:#2e1d52;--ink:#efeaff;--mu:#a99bd6;--gd:#ffcc33;--up:#2ee59d;--dn:#ff4d6d;--tb:#2d4fbf;--neon:#a855f7}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%;background:radial-gradient(ellipse at 50% 0%,#1c0d3a 0%,var(--bg) 60%);color:var(--ink);font:15px/1.45 Cairo,Tahoma,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+.n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.app{height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto auto auto;gap:6px;padding:max(8px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom))}
+.box{background:var(--pn);border:1px solid var(--ln);border-radius:12px;box-shadow:0 0 14px rgba(168,85,247,.12),inset 0 0 0 1px rgba(168,85,247,.06)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+.top{display:flex;align-items:center;gap:8px;padding:8px 10px}
+.brand{font-weight:800;font-size:17px;line-height:1.1}
+.brand small{display:block;font-weight:400;font-size:11px;color:var(--mu);white-space:nowrap}
+.live{background:var(--dn);color:#fff;font-weight:800;font-size:12px;border-radius:6px;padding:1px 7px;animation:pl 1.4s infinite}
+@keyframes pl{50%{opacity:.55}}
+.px{margin-inline-start:auto;text-align:end;white-space:nowrap}
+.px b{display:block;font-size:clamp(24px,7.4vw,36px);font-weight:800;line-height:1}
+.px span{font-size:12px;font-weight:600}
+.gld{color:var(--gd);font-size:12.5px!important;margin-inline-start:8px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mu);margin-inline-end:4px}
+.on .dot{background:var(--up)}
+</style>
+<header class="top box">
+  <div>
+    <div class="brand">كريبتو حسانية <span class="live">مباشر</span><small id="net"><span class="dot"></span><span id="nt">جارٍ الاتصال…</span> · <span class="n" id="tm">00:00</span> · <span id="bt"></span></small></div>
+  </div>
+  <div class="px"><b class="n" id="pr">—</b><span class="n" id="ch">BTC/USDT</span><span class="gld" id="gold"></span></div>
+</header>
+<style>
+.nb{display:flex;align-items:center;gap:8px;overflow:hidden;height:36px;border:1px solid var(--ln);border-radius:8px;background:#0d0719}
+.nb b{flex:none;background:#ff7a1a;color:#140700;font-weight:800;font-size:15px;padding:3px 10px;border-radius:7px 0 0 7px;height:100%;display:grid;place-items:center}
+.nb div{flex:1;overflow:hidden;white-space:nowrap;position:relative;height:100%}
+.nb span{position:absolute;top:3px;left:0;font-size:17px;font-weight:600;color:#f3eeff;white-space:nowrap;will-change:transform}
+@keyframes nm{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+.stt{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mu);padding:0 4px}
+.stt b{font-weight:800}
+</style>
+
+<style>
+.call{padding:6px 10px}
+.call h2{font-size:14px;font-weight:600;color:var(--gd);display:flex;gap:6px}
+.call h2 span{margin-inline-start:auto;color:var(--mu);font-weight:400}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.sd{border-radius:9px;padding:4px 8px;display:flex;justify-content:space-between;align-items:baseline;border:1px solid transparent}
+.sd b{font-size:18px;font-weight:800}
+.sd i{font-style:normal;font-size:18px;font-weight:800}
+.su{background:rgba(46,229,157,.1);color:var(--up)}.sn{background:rgba(255,77,94,.1);color:var(--dn)}
+.fav{border-color:currentColor}
+.bar{height:6px;border-radius:3px;background:var(--dn);margin-top:6px;overflow:hidden}
+.bar div{height:100%;background:var(--up);transition:width .6s}
+.res{font-size:13px;color:var(--mu);margin-top:3px}
+</style>
+<section class="call box">
+  <h2>أيّ سعر يُضرب أولاً؟ <span id="cn">التحدي —</span></h2>
+  <div class="sides">
+    <div class="sd su" id="su"><b class="n" id="cu">—</b><i class="n" id="pu">—</i></div>
+    <div class="sd sn" id="sn"><b class="n" id="cd">—</b><i class="n" id="pd">—</i></div>
+  </div>
+  <div class="bar"><div id="bu" style="width:50%"></div></div>
+  <p class="res" id="rs">السجل: <span class="n" id="rc">0 / 0</span> · <span id="lr">بانتظار أول تحدٍّ</span></p>
+</section>
+
+<style>
+.chart{position:relative;overflow:hidden}
+#cv{width:100%;height:100%;display:block}
+.flash{position:absolute;inset-inline:10px;top:10px;padding:8px 12px;border-radius:10px;font-weight:800;font-size:15px;text-align:center;opacity:0;transform:translateY(-10px);transition:.4s}
+.flash.show{opacity:1;transform:none}
+.flash.b{background:var(--up);color:#04140d}.flash.s{background:var(--dn);color:#fff}.flash.g{background:var(--gd);color:#04140d}
+.demo{position:absolute;bottom:6px;inset-inline-start:8px;font-size:12px;color:var(--gd);display:none}
+</style>
+<section class="chart box"><canvas id="cv" dir="ltr"></canvas><div class="flash" id="fl"></div><div class="bul" id="bul"></div><p class="demo" id="dm">بيانات تجريبية للاختبار، ليست أسعاراً حقيقية</p></section>
+<style>
+.minis{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mc{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:6px 10px;transition:box-shadow .3s,border-color .3s}
+.mc .nm2{font-weight:800;font-size:15px}.mc .nm2 small{display:block;font-size:11px;font-weight:600;color:var(--mu)}
+.mc .pr2{font-size:17px;font-weight:800;text-align:end}
+.mc .ch2{font-size:12.5px;font-weight:700;text-align:end}
+.mc canvas{grid-column:1/-1;width:100%;height:30px;display:block;margin-top:2px}
+.mc.hot{border-color:var(--gd);box-shadow:0 0 22px rgba(255,204,51,.6)}
+</style>
+<div class="minis" id="minis">
+  <div class="mc box" id="mc-ETH"><div class="nm2">الإيثريوم<small>ETH</small></div><div><div class="pr2 n">—</div><div class="ch2 n">—</div></div><canvas></canvas></div>
+  <div class="mc box" id="mc-SOL"><div class="nm2">سولانا<small>SOL</small></div><div><div class="pr2 n">—</div><div class="ch2 n">—</div></div><canvas></canvas></div>
+</div>
+<div class="stt" id="stt"><span>حالة السوق: <b id="mk">—</b></span><span>الخوف والطمع: <b id="fg">—</b></span><span>العقود المفتوحة: <b id="oi" class="n">—</b></span><span>تصفيات 5 د: <b id="lql" style="color:var(--up)">—</b> / <b id="lqs" style="color:var(--dn)">—</b></span></div>
+
+<style>
+.host{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;padding:6px 10px}
+.host svg{height:132px;width:auto;display:block;animation:bob 3s ease-in-out infinite}.host .ln{display:none;height:124px;animation-delay:-1.5s}.fr-on .host .ln{display:block}.fr-on .host{grid-template-columns:auto 1fr auto}
+.mouth2{transform-box:fill-box;transform-origin:center}.frtalk .mouth2{animation:tk .16s infinite alternate}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.mouth{transform-box:fill-box;transform-origin:center}
+.talk .mouth{animation:tk .16s infinite alternate}
+@keyframes tk{to{transform:scaleY(3.4)}}
+.eyes{transform-box:fill-box;transform-origin:center;animation:bl 4.5s infinite}
+@keyframes bl{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+.talk .glow{opacity:1}.glow{opacity:.25;transition:.2s}
+.bub b{color:var(--gd);font-size:13px}
+.frl{display:none;font-size:13px;-webkit-line-clamp:3;line-height:1.4;color:#8fd3ff;margin-top:4px;text-align:left;direction:ltr}.frl i{font-style:normal;font-weight:800;color:#5aa9ff;margin-right:6px}.fr-on .frl{display:block}.frtalk .frl i{color:#fff;background:#2d4fbf;border-radius:6px;padding:0 6px}
+.bub p#sb{font-size:clamp(13px,3.7vw,16px);font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden}
+</style>
+<section class="host box">
+  <svg class="hk" viewBox="0 0 160 210" aria-label="حكيم بالدراعة الموريتانية">
+    <ellipse cx="80" cy="203" rx="72" ry="5" fill="#000" opacity=".45"/>
+    <rect x="63" y="180" width="13" height="18" rx="4" fill="#e8ece8"/><rect x="84" y="180" width="13" height="18" rx="4" fill="#e8ece8"/>
+    <ellipse cx="69" cy="199" rx="10" ry="4" fill="#8a5a2b"/><ellipse cx="91" cy="199" rx="10" ry="4" fill="#8a5a2b"/>
+    <path d="M50 95Q80 86 110 95L156 186Q80 200 4 186Z" fill="#58a9e6"/>
+    <path d="M50 95L4 186Q15 190 30 192L57 112Z" fill="#4592d2"/><path d="M110 95L156 186Q145 190 130 192L103 112Z" fill="#4592d2"/>
+    <path d="M31 191L46 150L52 190Z" fill="#eef2ee"/><path d="M129 191L114 150L108 190Z" fill="#eef2ee"/>
+    <path d="M22 150Q30 170 20 188M138 150Q130 170 140 188M44 130Q48 160 40 192M116 130Q112 160 120 192" stroke="#3d82c2" stroke-width="1.6" fill="none"/>
+    <circle cx="13" cy="166" r="6" fill="#e9efe9"/><circle cx="147" cy="166" r="6" fill="#e9efe9"/>
+    <path d="M64 95L80 130L96 95Z" fill="#f5f7f5"/>
+    <path d="M60 94L80 137L100 94" stroke="#f2c14e" stroke-width="3.4" fill="none" stroke-linejoin="round"/>
+    <path d="M55 94L80 145L105 94" stroke="#f2c14e" stroke-width="1.3" fill="none" stroke-dasharray="2.5 2"/>
+    <g fill="#f2c14e"><circle cx="63" cy="104" r="1.8"/><circle cx="68" cy="115" r="1.8"/><circle cx="73" cy="126" r="1.8"/><circle cx="97" cy="104" r="1.8"/><circle cx="92" cy="115" r="1.8"/><circle cx="87" cy="126" r="1.8"/></g>
+    <path d="M80 145V178" stroke="#f2c14e" stroke-width="2"/>
+    <g fill="none" stroke="#f2c14e" stroke-width="1.4"><path d="M80 150l-4 4 4 4 4-4z"/><path d="M80 160l-4 4 4 4 4-4z"/><path d="M80 170l-3 3 3 3 3-3z"/></g>
+    <rect x="99" y="118" width="25" height="28" rx="4" fill="#4592d2" stroke="#f2c14e" stroke-width="2.4"/>
+    <path d="M102 124Q111.5 117 121 124M102 140Q111.5 147 121 140" stroke="#f2c14e" stroke-width="1.4" fill="none"/>
+    <text x="111.5" y="137" font-size="11" font-weight="800" text-anchor="middle" fill="#f2c14e" font-family="Arial">₿</text>
+    <path d="M116 38Q144 62 134 110Q122 88 109 52Z" fill="#2440a3"/>
+    <rect x="42" y="30" width="76" height="64" rx="26" fill="#e9efe9"/>
+    <rect x="50" y="47" width="60" height="36" rx="14" fill="#0b1f18"/>
+    <rect class="glow" x="50" y="47" width="60" height="36" rx="14" fill="#2ee59d" opacity=".25" style="mix-blend-mode:screen;fill-opacity:.12"/>
+    <g class="eyes"><rect x="62" y="55" width="10" height="13" rx="5" fill="#2ee59d"/><rect x="88" y="55" width="10" height="13" rx="5" fill="#2ee59d"/></g>
+    <rect class="mouth" x="71" y="73" width="18" height="3" rx="1.5" fill="#2ee59d"/>
+    <path d="M36 47Q37 8 80 8Q123 8 124 47Q80 30 36 47Z" fill="#2d4fbf"/>
+    <path d="M41 33Q80 18 119 33M39 41Q80 25 121 41" stroke="#4a6be0" stroke-width="3" fill="none"/>
+  </svg>
+  
+  <div class="bub"><b>حكيم</b><p id="sb">مرحباً بكم… البث يبدأ بعد قليل.</p><p class="frl"><i>Lina · FR</i> <span id="fr" dir="ltr"></span></p></div>
+  <svg class="ln" viewBox="0 0 140 210" aria-label="Lina بالملحفة الموريتانية">
+    <defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb02e"/><stop offset=".45" stop-color="#ff4f7b"/><stop offset="1" stop-color="#8e3fc9"/></linearGradient>
+    <pattern id="md" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="#fff" opacity=".55"/><circle cx="9" cy="9" r="1" fill="#ffe08a" opacity=".7"/></pattern></defs>
+    <ellipse cx="70" cy="203" rx="60" ry="5" fill="#000" opacity=".45"/>
+    <path d="M22 70Q20 8 70 8Q120 8 118 70L134 196Q70 208 6 196Z" fill="url(#mg)"/>
+    <path d="M22 70Q20 8 70 8Q120 8 118 70L134 196Q70 208 6 196Z" fill="url(#md)"/>
+    <path d="M118 96Q96 146 16 176L10 192Q96 166 130 112Z" fill="#7a2fb0" opacity=".55"/>
+    <path d="M30 120Q36 160 26 194M110 124Q104 160 114 194M70 150V204" stroke="#000" stroke-opacity=".15" stroke-width="2" fill="none"/>
+    <rect x="38" y="38" width="64" height="56" rx="24" fill="#f3f0f3"/>
+    <rect x="45" y="53" width="50" height="30" rx="12" fill="#1b1030"/>
+    <g class="eyes"><rect x="55" y="59" width="8" height="11" rx="4" fill="#ff8fc7"/><rect x="77" y="59" width="8" height="11" rx="4" fill="#ff8fc7"/></g>
+    <rect class="mouth2" x="62" y="75" width="16" height="3" rx="1.5" fill="#ff8fc7"/>
+    <path d="M36 52Q70 30 104 52Q102 40 70 36Q38 40 36 52Z" fill="url(#mg)"/>
+    <path d="M38 50Q30 72 36 100M102 50Q110 72 104 100" stroke="#ff4f7b" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M38 50Q30 72 36 100M102 50Q110 72 104 100" stroke="url(#md)" stroke-width="8" fill="none"/>
+  </svg>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12.5px}
+.grid .box{padding:6px 8px}
+.grid h3{font-size:12.5px;color:var(--mu);font-weight:600;margin-bottom:2px}
+.r{display:flex;justify-content:space-between;gap:4px;border-radius:5px;padding:0 4px;line-height:1.6}
+.r.b{color:var(--up)}.r.s{color:var(--dn)}
+.r.big.b{background:var(--up);color:#04140d}.r.big.s{background:var(--dn);color:#fff}
+.imb{display:flex;height:5px;border-radius:3px;overflow:hidden;margin:4px 0}
+.liq{grid-column:1/-1;display:flex;gap:10px;align-items:center}
+.liq span{flex:1}
+</style>
+<section class="grid">
+  <div class="box"><h3>جدران الأوامر</h3><div id="wl"></div><div class="imb"><div id="ib" style="background:var(--up);width:50%"></div><div style="background:var(--dn);flex:1"></div></div><div class="r"><span id="ibt">الشراء 50%</span><span id="ist">البيع 50%</span></div></div>
+  <div class="box"><h3>الصفقات الكبيرة</h3><div class="imb"><div id="fb" style="background:var(--up);width:50%"></div><div style="background:var(--dn);flex:1"></div></div><div class="r" style="font-size:11.5px"><span id="fbt">شراء 50%</span><span id="fst">بيع 50% · 5 د</span></div><div id="tr"></div></div>
+</section>
+
+<style>
+.tick{overflow:hidden;white-space:nowrap;font-size:13px;direction:ltr;border-top:1px solid var(--ln);padding-top:4px}
+.tick div{display:inline-block;animation:mq 40s linear infinite}
+.tick em{font-style:normal;margin-right:22px}
+@keyframes mq{to{transform:translateX(-50%)}}
+.disc{color:var(--mu);font-size:11.5px;text-align:center;direction:rtl}
+</style>
+<div class="nb"><div id="nbw"><span id="nws">جارٍ جلب آخر الأخبار…</span></div><b>أخبار</b></div>
+<footer><div class="tick"><div id="tk">ETH · SOL · BNB · XRP · DOGE</div></div><p class="disc">محتوى تعليمي وترفيهي — ليس نصيحة مالية</p></footer>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(10,5,22,.97);display:grid;place-content:center;gap:14px;text-align:center;padding:24px;z-index:9}
+.ov h1{font-size:30px;line-height:1.15;font-weight:800}
+.ov p{color:var(--mu);max-width:30em}
+.ov button{font:800 20px Cairo,sans-serif;background:var(--gd);color:#04140d;border:0;border-radius:14px;padding:14px 28px;min-height:54px;cursor:pointer}
+.ov button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#vs{font-size:14px}
+.vsel{color:var(--ink)}.vsel input[type=password],.vsel input[type=text]{font:16px Cairo,sans-serif;padding:8px 10px;border-radius:10px;background:var(--pn);color:var(--ink);border:1px solid var(--ln);min-height:44px;width:14em}.vsel input[type=checkbox]{width:22px;height:22px;vertical-align:middle}.vsel{display:block}
+.vsel select{font:600 16px Cairo,sans-serif;padding:8px 10px;border-radius:10px;background:var(--pn);color:var(--ink);border:1px solid var(--ln);min-height:44px}
+</style>
+<style>
+.bul{position:absolute;inset:8px;border-radius:12px;background:rgba(12,6,26,.98);border:2px solid var(--gd);padding:12px 14px;display:none;flex-direction:column;gap:6px;z-index:3}
+.bul.show{display:flex;animation:bin .5s ease}
+@keyframes bin{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.bul h4{color:var(--gd);font-size:17px;font-weight:800;display:flex;justify-content:space-between}
+.bul .row{display:flex;justify-content:space-between;gap:8px;font-size:15px;border-bottom:1px solid var(--ln);padding-bottom:4px}
+.bul .row b{font-weight:800}
+.bul .nw{font-size:14px;line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:8}
+.sfl{position:fixed;inset:0;pointer-events:none;z-index:7;animation:sf 1.4s ease-out forwards}
+.sfl.up{box-shadow:inset 0 0 120px 30px rgba(46,229,157,.75)}.sfl.dn{box-shadow:inset 0 0 120px 30px rgba(255,77,94,.75)}
+@keyframes sf{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+#bt{color:var(--gd);font-weight:600}
+</style>
+<canvas id="cf"></canvas>
+<style>
+.cam{position:fixed;top:118px;left:10px;width:38vw;max-width:220px;aspect-ratio:3/4;border-radius:16px;overflow:hidden;z-index:6;border:2px solid var(--neon);box-shadow:0 0 22px rgba(168,85,247,.55);background:#000;display:none;touch-action:none}
+.cam.on{display:block}
+.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.cam .nm{position:absolute;bottom:0;left:0;right:0;padding:4px 8px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:12px;font-weight:800;color:#fff;text-align:center;white-space:nowrap}
+.cam .mic{position:absolute;top:6px;right:6px;background:var(--dn);color:#fff;font-size:11px;font-weight:800;border-radius:8px;padding:2px 8px;display:none}
+.cam.me .mic{display:block}.cam.me{border-color:var(--dn);box-shadow:0 0 22px rgba(255,77,109,.6)}
+</style>
+<div class="cam" id="cam"><video id="cv2" autoplay muted playsinline></video><span class="mic">🎙 المقدّم يتكلم</span><div class="nm">ديدي العيساوي</div></div>
+
+<style>
+.bul .term{font-size:30px;font-weight:800;color:var(--ink);margin-top:6px}
+.bul .def{-webkit-line-clamp:5;font-size:17px;color:#cfe3da}
+.greet{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);z-index:9;pointer-events:none;opacity:0;text-align:center;white-space:nowrap}
+.greet b{display:block;font-size:52px;font-weight:800;color:var(--gd);text-shadow:0 4px 30px #000,0 0 30px rgba(242,193,78,.6)}
+.greet span{display:block;font-size:20px;font-weight:600;color:#fff;text-shadow:0 2px 12px #000}
+.greet.show{animation:gr 4s ease forwards}
+@keyframes gr{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+</style>
+<div class="greet" id="greet"><b>مرحبا بيكم</b><span>فبث كريبتو حسانية</span></div>
+
+<div class="ov" id="ov">
+  <h1>بث كريبتو حسانية</h1>
+  <p>اضغط «ابدأ البث» ثم ابدأ البث المباشر بمشاركة الشاشة في تيك توك. يبقى الهاتف مضاءً ويتكلم حكيم بالعربية الفصحى.</p>
+  <p id="vs">جارٍ البحث عن صوت عربي…</p>
+  <label class="vsel">الصوت: <select id="eng"><option value="auto">تلقائي</option><option value="azure">Microsoft Azure (يحتاج مفتاحاً)</option><option value="cloud">Google السحابي (يحتاج مفتاحاً)</option><option value="google">Google المجاني</option><option value="browser">صوت الجهاز</option><option value="off">بدون صوت</option></select></label>
+  <label class="vsel">مفتاح Azure Speech: <input id="azk" type="password" placeholder="اختياري: صوت حامد الطبيعي" autocomplete="off"></label>
+  <label class="vsel">منطقة Azure: <input id="azr" type="text" placeholder="westeurope" autocomplete="off" dir="ltr"></label>
+  <label class="vsel">مفتاح Google Cloud: <input id="key" type="password" placeholder="اختياري: للصوت الطبيعي" autocomplete="off"></label>
+  <label class="vsel">مفتاح CoinMarketCal: <input id="cmk" type="password" placeholder="اختياري: للأحداث القادمة" autocomplete="off"></label>
+  <label class="vsel">مفتاح CryptoPanic: <input id="cpk" type="password" placeholder="اختياري" autocomplete="off"></label>
+  <label class="vsel"><input id="frc" type="checkbox"> ترجمة فرنسية (Lina)</label>
+  <label class="vsel"><input id="camc" type="checkbox"> إظهار كاميرا وجهي في البث</label>
+  <button id="go">ابدأ البث</button>
+</div>
+
+<script>
+{
+const $=s=>document.getElementById(s);
+const DEMO=location.hash==='#demo';
+const ALTS=['ETH','SOL','BNB','XRP','DOGE','ADA','TON','LINK'];
+const WHALE=5,LIQ_MIN=150000;
+const S={price:0,prev:0,chg:0,candles:[],b:[],a:[],trades:[],call:null,rec:{h:0,t:0,n:0},liqs:[],liqWin:[],alts:{},started:false,t0:0,lastSpeak:0,lastWhale:0,lastLvl:0,lastLvlT:0,fi:0};
+try{const r=JSON.parse(localStorage.getItem('kh_rec'));if(r&&r.t>=0)S.rec=r}catch(e){}
+const save=()=>{try{localStorage.setItem('kh_rec',JSON.stringify(S.rec))}catch(e){}};
+const fmt=(n,d=0)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd=v=>v>=1e6?'$'+(v/1e6).toFixed(2)+'M':'$'+fmt(v/1e3,0)+'K';
+
+/* ---------- الصوت ---------- */
+let voice=null,frVoice=null,talking=false,tok=0,engine='auto',gErr=0,FR=false;const Q=[];
+const LS={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let KEY=LS.get('kh_key'),CPK=LS.get('kh_cpk'),AZK=LS.get('kh_azk'),AZR=LS.get('kh_azr')||'westeurope';
+const au=new Audio();au.preload='auto';
+const CLOUD={ar:['ar-XA-Chirp3-HD-Charon','ar-XA-Wavenet-B'],fr:['fr-FR-Chirp3-HD-Leda','fr-FR-Wavenet-C']};
+const cache=new Map();
+function pickVoice(){
+  const all=('speechSynthesis' in window)?speechSynthesis.getVoices():[];
+  const vs=all.filter(v=>/^ar/i.test(v.lang));voice=vs.find(v=>/SA/i.test(v.lang))||vs[0]||null;
+  frVoice=all.find(v=>/^fr/i.test(v.lang))||null;
+  $('vs').textContent=AZK?'سيُستعمل صوت Microsoft الطبيعي (حامد).':KEY?'سيُستعمل صوت Google السحابي عالي الجودة (Chirp 3 HD).':(voice?('صوت الجهاز العربي متوفر: '+voice.name):'لا يوجد صوت عربي في الجهاز؛ سيُستعمل صوت Google المجاني.');
+}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}else pickVoice();
+function mode(){if(engine==='auto')return AZK?'azure':KEY?'cloud':(voice?'browser':'google');return engine}
+const AZV={ar:['ar-SA','ar-SA-HamedNeural'],fr:['fr-FR','fr-FR-DeniseNeural']};
+const xe=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+async function azureAudio(t,lang){
+  const k='az|'+lang+'|'+t;if(cache.has(k))return cache.get(k);
+  try{const[l,v]=AZV[lang];const r=await fetch('https://'+AZR+'.tts.speech.microsoft.com/cognitiveservices/v1',{method:'POST',
+    headers:{'Ocp-Apim-Subscription-Key':AZK,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3'},
+    body:`<speak version='1.0' xml:lang='${l}'><voice name='${v}'>${xe(t)}</voice></speak>`});
+    if(!r.ok)return null;const u=URL.createObjectURL(await r.blob());if(cache.size>60){for(const x of cache.values())if(x.startsWith('blob:'))URL.revokeObjectURL(x);cache.clear()}cache.set(k,u);return u}catch(e){return null}
+}
+async function cloudAudio(t,lang){
+  const k=lang+'|'+t;if(cache.has(k))return cache.get(k);
+  for(const name of CLOUD[lang]){
+    try{const r=await fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key='+encodeURIComponent(KEY),{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({input:{text:t},voice:{languageCode:name.slice(0,5),name},audioConfig:{audioEncoding:'MP3'}})});
+      if(!r.ok)continue;const d=await r.json();const u='data:audio/mp3;base64,'+d.audioContent;if(cache.size>60)cache.clear();cache.set(k,u);return u}catch(e){}
+  }
+  return null;
+}
+function playUrl(u,deep){return new Promise(res=>{au.src=u;try{au.preservesPitch=!deep;au.mozPreservesPitch=!deep;au.webkitPreservesPitch=!deep}catch(e){}au.playbackRate=deep?.84:1;au.onplay=()=>{au.playbackRate=deep?.84:1};au.onended=()=>res(true);au.onerror=()=>res(false);const p=au.play();if(p)p.catch(()=>res(false))})}
+function chunks(t){
+  const out=[];let cur='';
+  for(let p of t.split(/(?<=[.،؟!:؛?])\s+/)){
+    while(p.length>180){let i=p.lastIndexOf(' ',180);if(i<40)i=180;if(cur){out.push(cur);cur=''}out.push(p.slice(0,i));p=p.slice(i).trim()}
+    if((cur+' '+p).trim().length>180){if(cur)out.push(cur);cur=p}else cur=(cur+' '+p).trim();
+  }
+  if(cur)out.push(cur);return out;
+}
+function browserSay(t,v){return new Promise(res=>{if(!v||!('speechSynthesis' in window))return setTimeout(()=>res(true),1500+t.length*60);
+  const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;if(/^ar/i.test(v.lang))u.pitch=.7;u.onend=()=>res(true);u.onerror=()=>res(false);speechSynthesis.speak(u);
+  setTimeout(()=>{if(!speechSynthesis.speaking)res(true)},4000)})}
+async function speak(t,lang){
+  const m=mode();
+  if(m==='off')return new Promise(r=>setTimeout(r,1500+t.length*60));
+  if(m==='azure'&&AZK){const u=await azureAudio(t,lang);if(u&&await playUrl(u))return;}
+  if(m==='cloud'&&KEY){const u=await cloudAudio(t,lang);if(u&&await playUrl(u))return;}
+  if(m==='browser'){return browserSay(t,lang==='fr'?frVoice:voice)}
+  for(const c of chunks(t)){const ok=await playUrl('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+lang+'&q='+encodeURIComponent(c),lang==='ar');if(!ok){gErr++;break}}
+}
+async function trTo(t,tl){
+  if(KEY){try{const r=await fetch('https://translation.googleapis.com/language/translate/v2?key='+encodeURIComponent(KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:t,target:tl,format:'text'})});
+    if(r.ok){const d=await r.json();return d.data.translations[0].translatedText}}catch(e){}}
+  try{const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+tl+'&dt=t&q='+encodeURIComponent(t));const d=await r.json();return d[0].map(x=>x[0]).join('')}catch(e){return null}
+}
+function say(t,pri=1){
+  if(!S.started||!t||ME)return;
+  if(pri===0&&(talking||Q.length))return;
+  if(pri===1&&Q.length>=2)return;
+  if(pri>=2)Q.unshift(t);else Q.push(t);
+  next();
+}
+async function next(){
+  if(talking||!Q.length)return;
+  const t=Q.shift(),my=++tok;talking=true;S.lastSpeak=Date.now();
+  $('sb').textContent=t;$('fr').textContent='';document.body.classList.add('talk');
+  const frP=FR?trTo(t,'fr'):null;
+  const guard=new Promise(r=>setTimeout(r,60000));
+  await Promise.race([speak(t,'ar'),guard]);
+  document.body.classList.remove('talk');
+  if(FR&&my===tok){const f=await Promise.race([frP,new Promise(r=>setTimeout(()=>r(null),6000))]);
+    if(f){$('fr').textContent=f;document.body.classList.add('frtalk');await Promise.race([speak(f,'fr'),guard]);document.body.classList.remove('frtalk')}}
+  if(my!==tok)return;talking=false;S.lastSpeak=Date.now();setTimeout(next,500);
+}
+/* ---------- العرض ---------- */
+let flT;
+function flash(txt,cls){const f=$('fl');f.textContent=txt;f.className='flash show '+cls;clearTimeout(flT);flT=setTimeout(()=>f.className='flash',4500)}
+function renderTop(){
+  const p=S.price;if(!p)return;
+  $('pr').textContent=fmt(p,1);$('pr').style.color=p>=S.prev?'var(--up)':'var(--dn)';
+  $('ch').textContent='BTC  '+(S.chg>=0?'+':'')+S.chg.toFixed(2)+'%';$('ch').style.color=S.chg>=0?'var(--up)':'var(--dn)';
+}
+function renderCall(){
+  const c=S.call;
+  $('rc').textContent=S.rec.h+' / '+S.rec.t;
+  if(!c){$('cn').textContent='بانتظار التحدي التالي';return}
+  const el=Math.floor((Date.now()-c.t)/1000);
+  $('cn').textContent='التحدي رقم '+c.n+' · '+Math.floor(el/60)+':'+String(el%60).padStart(2,'0');
+  $('cu').textContent='⬆ '+fmt(c.up);$('cd').textContent='⬇ '+fmt(c.dn);
+  $('pu').textContent=c.pu+'%';$('pd').textContent=(100-c.pu)+'%';$('bu').style.width=c.pu+'%';
+  $('su').classList.toggle('fav',c.pu>=50);$('sn').classList.toggle('fav',c.pu<50);
+}
+function renderBook(){
+  const top=(arr)=>[...arr].sort((x,y)=>y[1]-x[1]).slice(0,2);
+  const rows=[...top(S.a).map(x=>['s','بيع',x]),...top(S.b).map(x=>['b','شراء',x])];
+  $('wl').innerHTML=rows.map(([c,l,x])=>`<div class="r ${c}"><span>${l} <span class="n">${x[1].toFixed(1)}</span></span><span class="n">${fmt(x[0])}</span></div>`).join('');
+  const bv=S.b.reduce((s,x)=>s+x[1],0),av=S.a.reduce((s,x)=>s+x[1],0),pb=bv+av?Math.round(bv/(bv+av)*100):50;
+  $('ib').style.width=pb+'%';$('ibt').innerHTML='الشراء <span class="n">'+pb+'%</span>';$('ist').innerHTML='البيع <span class="n">'+(100-pb)+'%</span>';
+}
+function renderTrades(){
+  $('tr').innerHTML=S.trades.slice(0,4).map(t=>`<div class="r ${t.buy?'b':'s'}${t.q>=WHALE?' big':''}"><span class="n">${t.q.toFixed(2)}</span><span class="n">${fmt(t.p)}</span></div>`).join('');
+}
+function renderLiq(){
+  const now=Date.now();S.liqs=S.liqs.filter(l=>now-l.T<300000);
+  let L=0,Sh=0;S.liqs.forEach(l=>l.long?L+=l.v:Sh+=l.v);
+  $('lql').innerHTML='شراء <span class="n">'+usd(L)+'</span>';$('lqs').innerHTML='بيع <span class="n">'+usd(Sh)+'</span>';
+}
+function renderAlts(){
+  const G=S.alts.PAXG;if(G)$('gold').innerHTML='الذهب <span class="n">$'+fmt(G.c)+'</span>';
+  const h=ALTS.filter(a=>S.alts[a]).map(a=>{const x=S.alts[a];return `<em style="color:${x.p>=0?'var(--up)':'var(--dn)'}">${a} ${x.c<1?x.c.toFixed(4):fmt(x.c,2)} ${x.p>=0?'+':''}${x.p.toFixed(2)}%</em>`}).join('');
+  if(h)$('tk').innerHTML=h+h;
+}
+
+/* ---------- الشارت ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');let dirty=true;
+const niceStep=x=>{const p=10**Math.floor(Math.log10(x)),n=x/p;return (n<1.5?1:n<3?2:n<7?5:10)*p};
+function paint(){
+  const w=cv.clientWidth,h=cv.clientHeight,r=devicePixelRatio||1;
+  if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}
+  cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,w,h);
+  const cs=S.candles;if(cs.length<2)return;
+  const R=64,W=w-R,cw=W/cs.length,c=S.call;
+  let lo=Math.min(...cs.map(k=>k.l)),hi=Math.max(...cs.map(k=>k.h));
+  if(c){lo=Math.min(lo,c.dn);hi=Math.max(hi,c.up)}
+  const m=(hi-lo)*.1||1;lo-=m;hi+=m;
+  const Y=v=>h-(v-lo)/(hi-lo)*h;
+  /* خريطة السيولة + ملف الحجم */
+  const D=S.deep;
+  if(D&&(D.b.length||D.a.length)){
+    const N=70,bs=(hi-lo)/N,bb=new Float64Array(N),ba=new Float64Array(N);
+    for(const[p,q]of D.b){const i=Math.floor((p-lo)/bs);if(i>=0&&i<N)bb[i]+=q}
+    for(const[p,q]of D.a){const i=Math.floor((p-lo)/bs);if(i>=0&&i<N)ba[i]+=q}
+    let mx=0;for(let i=0;i<N;i++)mx=Math.max(mx,bb[i],ba[i]);
+    if(mx>0){
+      let tb=0,ta=0;
+      for(let i=0;i<N;i++){const y=Y(lo+(i+1)*bs),hh=Math.max(1,Y(lo+i*bs)-y);
+        if(bb[i]){const k=Math.pow(bb[i]/mx,.7);cx.fillStyle=`rgba(255,204,51,${(k*.28).toFixed(3)})`;cx.fillRect(0,y,W,hh);cx.fillStyle=`rgba(46,229,157,${(.25+k*.6).toFixed(3)})`;cx.fillRect(W-k*58,y,k*58,hh-.5);if(bb[i]>bb[tb])tb=i}
+        if(ba[i]){const k=Math.pow(ba[i]/mx,.7);cx.fillStyle=`rgba(255,77,196,${(k*.28).toFixed(3)})`;cx.fillRect(0,y,W,hh);cx.fillStyle=`rgba(255,77,109,${(.25+k*.6).toFixed(3)})`;cx.fillRect(W-k*58,y,k*58,hh-.5);if(ba[i]>ba[ta])ta=i}}
+      cx.font='bold 10px Cairo,sans-serif';cx.textAlign='right';
+      const lab=(i,arr,col)=>{if(!arr[i])return;const p=lo+(i+.5)*bs,y=Y(p);cx.fillStyle='rgba(10,5,22,.85)';cx.fillRect(W-120,y-8,58,15);cx.fillStyle=col;cx.fillText('$'+(arr[i]*p/1e6).toFixed(1)+'M',W-64,y+3)};
+      lab(tb,bb,'#2ee59d');lab(ta,ba,'#ff4d6d');cx.textAlign='left';
+    }
+  }
+  cx.font='11px Cairo,sans-serif';cx.textAlign='left';cx.lineWidth=1;
+  const st=niceStep((hi-lo)/5);
+  for(let v=Math.ceil(lo/st)*st;v<hi;v+=st){const y=Y(v);cx.strokeStyle='rgba(200,180,255,.07)';cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke();const near=[S.price,...(c?[c.up,c.dn]:[])].some(q=>Math.abs(Y(q)-y)<16);if(!near){cx.fillStyle='rgba(220,210,255,.45)';cx.fillText(fmt(v),W+6,y+4)}}
+  /* المنطقة الأرجح */
+  if(c){const fav=c.pu>=50?c.up:c.dn,fp=Math.max(c.pu,100-c.pu),y=Y(fav);cx.fillStyle='rgba(255,204,51,.16)';cx.fillRect(0,y-11,W,22);
+    cx.font='bold 11px Cairo,sans-serif';const t='المنطقة الأرجح',n=fp+'%';const tw=cx.measureText(t).width,nw=cx.measureText(n).width,bw=tw+nw+18,x0=W*.62-bw;
+    cx.fillStyle='#ffcc33';cx.fillRect(x0,y-9,bw,18);cx.fillStyle='#140700';cx.direction='rtl';cx.textAlign='right';cx.fillText(t,x0+bw-6,y+4);cx.direction='ltr';cx.textAlign='left';cx.fillText(n,x0+6,y+4);cx.font='11px Cairo,sans-serif'}
+  const band=(v,col)=>{const y=Y(v);cx.setLineDash([6,5]);cx.strokeStyle=col;cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke();cx.setLineDash([]);cx.fillStyle=col;cx.fillRect(W+2,y-9,R-4,18);cx.fillStyle='#0a0516';cx.fillText(fmt(v),W+6,y+4)};
+  if(c){band(c.up,'#2ee59d');band(c.dn,'#ff4d6d')}
+  /* الشموع */
+  cs.forEach((k,i)=>{const x=i*cw+cw/2,col=k.c>=k.o?'#2ee59d':'#ff4d6d';cx.strokeStyle=cx.fillStyle=col;cx.beginPath();cx.moveTo(x,Y(k.h));cx.lineTo(x,Y(k.l));cx.stroke();const y1=Y(Math.max(k.o,k.c)),y2=Y(Math.min(k.o,k.c));cx.fillRect(x-cw*.35,y1,Math.max(1,cw*.7),Math.max(1,y2-y1))});
+  /* متوسط متحرك أسي 20 */
+  let e=cs[0].c;const al=2/21;cx.strokeStyle='#22d3ee';cx.lineWidth=1.5;cx.shadowColor='#22d3ee';cx.shadowBlur=6;cx.beginPath();
+  cs.forEach((k,i)=>{e=i?k.c*al+e*(1-al):k.c;const x=i*cw+cw/2;i?cx.lineTo(x,Y(e)):cx.moveTo(x,Y(e))});cx.stroke();cx.shadowBlur=0;cx.lineWidth=1;
+  /* البرق */
+  if(S.bolt){const t=(performance.now()-S.bolt.t)/1300;if(t>=1)S.bolt=null;else{
+    const ex=W-cw/2,ey=Y(S.price),sx=W*.05,sy=S.bolt.up?h*.9:h*.1;cx.strokeStyle=`rgba(200,170,255,${(1-t).toFixed(2)})`;cx.lineWidth=2.5;cx.shadowColor='#a855f7';cx.shadowBlur=18;
+    for(let b=0;b<2;b++){cx.beginPath();cx.moveTo(sx,sy);for(let i=1;i<=14;i++){const f=i/14;cx.lineTo(sx+(ex-sx)*f+(i<14?(Math.random()-.5)*18:0),sy+(ey-sy)*f+(i<14?(Math.random()-.5)*26:0))}cx.stroke()}
+    cx.shadowBlur=0;cx.lineWidth=1;dirty=true}}
+  const py=Y(S.price);cx.setLineDash([3,3]);cx.strokeStyle='#ffcc33';cx.beginPath();cx.moveTo(0,py);cx.lineTo(W,py);cx.stroke();cx.setLineDash([]);
+  cx.fillStyle='#ffcc33';cx.fillRect(W+2,py-10,R-4,20);cx.fillStyle='#0a0516';cx.font='bold 11px Cairo,sans-serif';cx.fillText(fmt(S.price),W+6,py+4);
+}
+function loop(){if(dirty){dirty=false;paint()}requestAnimationFrame(loop)}
+const ro=new ResizeObserver(()=>dirty=true);ro.observe(cv);loop();
+
+/* ---------- منطق التحدي ---------- */
+function newCall(){
+  const cs=S.candles.slice(-30);if(cs.length<10||!S.price){setTimeout(newCall,5000);return}
+  const ar=cs.reduce((s,k)=>s+k.h-k.l,0)/cs.length,d=S.price*.01,p=S.price;
+  const up=Math.round((p+d)/5)*5,dn=Math.round((p-d)/5)*5;
+  const bv=S.b.reduce((s,x)=>s+x[1],0),av=S.a.reduce((s,x)=>s+x[1],0),imb=bv+av?(bv-av)/(bv+av):0;
+  const l6=S.candles.slice(-6),mom=Math.max(-1,Math.min(1,(l6.at(-1).c-l6[0].c)/(ar*3)));
+  const pu=Math.round(Math.min(82,Math.max(18,50+imb*25+mom*15)));
+  S.rec.n++;save();S.call={n:S.rec.n,p,up,dn,pu,t:Date.now()};renderCall();dirty=true;
+  const fav=pu>=50?up:dn,fp=Math.max(pu,100-pu);
+  say(`التحدي رقم ${S.call.n}. السعر الآن ${Math.round(p)} دولار. أيُّ المستويين سيُضرب أولاً: ${up} أم ${dn}؟ يميل تقديري إلى ${fav} بنسبة ${fp} بالمئة. اكتبوا توقعاتكم في التعليقات.`,2);
+}
+function checkCall(p){
+  const c=S.call;if(!c)return;
+  const side=p>=c.up?'up':p<=c.dn?'dn':null;
+  if(!side){if(Date.now()-c.t>3*3600000){S.call=null;renderCall();$('lr').textContent='التحدي '+c.n+': انتهت المهلة';say(`انتهت مهلة التحدي رقم ${c.n} دون أن يُضرب أيٌّ من المستويين، فلن يُحسب في السجل.`,2);setTimeout(newCall,8000)}return}
+  const ok=(side==='up')===(c.pu>=50);S.rec.t++;if(ok)S.rec.h++;save();S.call=null;renderCall();dirty=true;
+  const lv=side==='up'?c.up:c.dn;
+  $('lr').textContent='التحدي '+c.n+': ضُرب '+fmt(lv)+' أولاً — '+(ok?'إصابة':'خطأ');
+  if(ok){SFX.win();confetti()}else SFX.lose();flash((side==='up'?'⬆ ':'⬇ ')+fmt(lv)+' — '+(ok?'أصاب التقدير':'أخطأ التقدير'),ok?'g':'s');
+  say(`انتهى التحدي رقم ${c.n}: ضرب السعر مستوى ${lv} أولاً. ${ok?'أصاب التقدير.':'أخطأ التقدير هذه المرة.'} السجل الآن ${S.rec.h} إصابة من ${S.rec.t}.`,2);
+  setTimeout(newCall,12000);
+}
+
+/* ---------- الأحداث ---------- */
+function onPrice(p){
+  S.prev=S.price||p;S.price=p;momentum(p);renderTop();checkCall(p);dirty=true;
+  const lvl=Math.floor(p/1000)*1000;
+  if(S.lastLvl&&lvl!==S.lastLvl&&Date.now()-S.lastLvlT>600000){
+    const upw=lvl>S.lastLvl;S.lastLvlT=Date.now();
+    say(`${upw?'صعد':'هبط'} البيتكوين ${upw?'فوق':'تحت'} مستوى ${upw?lvl:S.lastLvl} دولار.`);
+    SFX.alert();sflash(upw?'up':'dn');S.bolt={t:performance.now(),up:upw};dirty=true;flash((upw?'⬆ فوق ':'⬇ تحت ')+fmt(upw?lvl:S.lastLvl),upw?'b':'s');
+  }
+  S.lastLvl=lvl;
+}
+function onCandle(k){const L=S.candles.at(-1);if(L&&L.t===k.t)S.candles[S.candles.length-1]=k;else{S.candles.push(k);if(S.candles.length>90)S.candles.shift()}onPrice(k.c)}
+function onTrade(p,q,buy,T){
+  FLOW.push([Date.now(),q*p,buy]);
+  if(q<.3)return;
+  S.trades.unshift({p,q,buy,T});S.trades.length=Math.min(S.trades.length,8);renderTrades();
+  if(q>=WHALE&&Date.now()-S.lastWhale>25000){S.lastWhale=Date.now();
+    SFX.whale();S.bolt={t:performance.now(),up:buy};dirty=true;flash(`🐋 حوت ${buy?'يشتري':'يبيع'} ${q.toFixed(1)} BTC`,buy?'b':'s');
+    say(`صفقة حوت على باينانس: ${buy?'شراء':'بيع'} ${q.toFixed(1)} بيتكوين، بقيمة تقارب ${(q*p/1e6).toFixed(1)} مليون دولار.`);}
+}
+function onLiq(o){
+  const v=(+o.q)*(+o.ap||+o.p),long=o.S==='SELL';
+  S.liqs.push({v,long,T:Date.now()});S.liqWin.push({v,long});renderLiq();
+}
+setInterval(()=>{
+  const L=S.liqWin.filter(x=>x.long).reduce((s,x)=>s+x.v,0),Sh=S.liqWin.filter(x=>!x.long).reduce((s,x)=>s+x.v,0);S.liqWin=[];
+  const t=L+Sh;if(t>=LIQ_MIN){const lg=L>=Sh;
+    SFX.bell();flash(`⚡ تصفيات ${usd(t)} — مراكز ${lg?'شراء':'بيع'}`,lg?'s':'b');
+    say(`موجة تصفيات: أُغلقت مراكز ${lg?'شراء':'بيع'} بالقوة بقيمة تقارب ${t>=1e6?(t/1e6).toFixed(1)+' مليون':Math.round(t/1000)+' ألف'} دولار خلال ثوانٍ.`)}
+  renderLiq();
+},10000);
+
+/* ---------- كلام في أوقات الهدوء ---------- */
+const FACTS=[
+ 'البيتكوين أول عملةٍ رقميةٍ لامركزية، أُطلقت عام ألفين وتسعة على يد شخصٍ أو مجموعةٍ تحمل اسم ساتوشي ناكاموتو.',
+ 'تذكير: ما نعرضه هنا تعليمٌ وترفيه، وليس نصيحةً مالية. لا تستثمر إلا ما تستطيع تحمّل خسارته.',
+ 'معلومة: الحدّ الأقصى لعدد البيتكوين واحدٌ وعشرون مليوناً، ولن يُصدَر أكثر من ذلك أبداً.',
+ 'التصفية تعني أن المنصة أغلقت مركز متداولٍ يستخدم الرافعة المالية بالقوة، لأن خسارته استهلكت الهامش.',
+ 'جدار الأوامر كميةٌ كبيرة من أوامر الشراء أو البيع عند سعرٍ واحد، وقد يُبطئ حركة السعر عنده.',
+ 'الرافعة المالية تضاعف الربح والخسارة معاً، فابدأ دائماً بحجمٍ صغير.',
+ 'أصغر وحدةٍ في البيتكوين تُسمّى ساتوشي، وهي جزءٌ من مئة مليون من البيتكوين.',
+ 'تابعوا قناة كريبتو حسانية ليصلكم إشعارٌ عند كل بثٍّ جديد.',
+ 'وقف الخسارة أمرٌ يغلق صفقتك تلقائياً عند سعرٍ تحدده مسبقاً، وهو من أهم أدوات إدارة المخاطر.',
+ 'لا تشارك عبارة الاسترداد لمحفظتك مع أي أحد، فمن يملكها يملك أموالك.',
+ 'في قائمة الصفقات، اللون الأخضر شراءٌ بسعر السوق، والأحمر بيعٌ بسعر السوق.',
+ 'التنصيف يخفّض مكافأة تعدين البيتكوين إلى النصف تقريباً كل أربع سنوات.'
+];
+setInterval(()=>{
+  if(S.started){const e=Math.floor((Date.now()-S.t0)/1000);$('tm').textContent=String(Math.floor(e/60)).padStart(2,'0')+':'+String(e%60).padStart(2,'0')}
+  renderCall();
+  if(S.started&&TERM.next&&Date.now()>=TERM.next&&S.price&&!$('bul').classList.contains('show')){TERM.next=Date.now()+20*60000;showTerm()}
+  if(S.started&&BUL.next){const r=Math.max(0,BUL.next-Date.now());$('bt').textContent='النشرة بعد '+String(Math.floor(r/60000)).padStart(2,'0')+':'+String(Math.floor(r/1000)%60).padStart(2,'0');if(!r&&S.price){BUL.next=Date.now()+15*60000;bulletin()}}
+  if(S.started&&S.price)filler();
+},1000);
+
+/* ---------- الاتصال ببينانس ---------- */
+function net(ok,txt){$('net').classList.toggle('on',ok);$('nt').textContent=txt}
+async function loadK(){
+  for(const h of['https://api.binance.com','https://data-api.binance.vision']){
+    try{const r=await fetch(h+'/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=80');if(!r.ok)continue;
+      const a=await r.json();S.candles=a.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]}));onPrice(S.candles.at(-1).c);return}catch(e){}
+  }
+}
+const HOSTS=['wss://stream.binance.com:9443','wss://data-stream.binance.vision'];let hi=0;
+const STREAMS=['btcusdt@kline_1m','ethusdt@kline_1m','solusdt@kline_1m','btcusdt@aggTrade','btcusdt@depth20@1000ms','btcusdt@ticker','paxgusdt@miniTicker',...ALTS.map(a=>a.toLowerCase()+'usdt@miniTicker')].join('/');
+function spot(){
+  let got=false,ws;
+  try{ws=new WebSocket(HOSTS[hi%2]+'/stream?streams='+STREAMS)}catch(e){hi++;setTimeout(spot,3000);return}
+  ws.onmessage=e=>{if(!got){got=true;net(true,'متصل ببيانات باينانس')}
+    const m=JSON.parse(e.data),s=m.stream,d=m.data;
+    if(s==='ethusdt@kline_1m'||s==='solusdt@kline_1m'){const k=d.k;miniK(s.startsWith('eth')?'ETH':'SOL',{t:k.t,c:+k.c})}
+    else if(s.endsWith('@kline_1m')){const k=d.k;onCandle({t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c})}
+    else if(s.endsWith('@aggTrade'))onTrade(+d.p,+d.q,!d.m,d.T);
+    else if(s.includes('@depth20')){S.b=d.bids.map(x=>[+x[0],+x[1]]);S.a=d.asks.map(x=>[+x[0],+x[1]]);renderBook()}
+    else if(s==='btcusdt@ticker'){S.chg=+d.P;renderTop()}
+    else if(s.endsWith('@miniTicker')){S.alts[d.s.replace('USDT','')]={c:+d.c,p:(d.c-d.o)/d.o*100}}
+  };
+  ws.onclose=()=>{net(false,'انقطع الاتصال، إعادة المحاولة…');if(!got)hi++;setTimeout(spot,3000)};
+}
+function fut(){
+  let ws;try{ws=new WebSocket('wss://fstream.binance.com/ws/btcusdt@forceOrder')}catch(e){return}
+  ws.onmessage=e=>{try{onLiq(JSON.parse(e.data).o)}catch(x){}};
+  ws.onclose=()=>setTimeout(fut,8000);
+}
+setInterval(renderAlts,4000);
+
+/* ---------- وضع تجريبي ---------- */
+function demo(){
+  $('dm').style.display='block';net(true,'وضع تجريبي');
+  let p=48000,t=Date.now()-80*60000;
+  for(let i=0;i<80;i++){const o=p;p+=(Math.random()-.5)*90;S.candles.push({t,o,h:Math.max(o,p)+Math.random()*30,l:Math.min(o,p)-Math.random()*30,c:p});t+=60000}
+  onPrice(p);S.chg=1.8;S.alts.PAXG={c:2650,p:.4};
+  {let e=1475,so=58.1,t=Date.now()-60*60000;for(let i=0;i<60;i++){e+=(Math.random()-.5)*4;so+=(Math.random()-.5)*.3;MINI.ETH.k.push({t,c:e});MINI.SOL.k.push({t,c:so});t+=60000}
+   setInterval(()=>{const now=Date.now();for(const[sym,amp]of[['ETH',4],['SOL',.35]]){const L=MINI[sym].k.at(-1);const c=L.c+(Math.random()-.48)*amp*(Math.random()<.03?8:1);miniK(sym,{t:now-L.t>15000?now:L.t,c});S.alts[sym].c=c}},1500)}
+  ALTS.forEach((a,i)=>S.alts[a]={c:[1475,58.1,452,.78,.048,.126,2.1,7.2][i],p:(Math.random()-.4)*6});
+  setInterval(()=>{
+    const L=S.candles.at(-1);let np=S.price+(Math.random()-.48)*25;
+    const k=Date.now()-L.t>20000?{t:Date.now(),o:S.price,h:Math.max(S.price,np),l:Math.min(S.price,np),c:np}:{...L,h:Math.max(L.h,np),l:Math.min(L.l,np),c:np};
+    onCandle(k);
+    S.b=Array.from({length:20},(_,i)=>[np-i*5-2,Math.random()*(i%7?3:20)]);S.a=Array.from({length:20},(_,i)=>[np+i*5+2,Math.random()*(i%6?3:18)]);renderBook();S.deep={b:Array.from({length:300},(_,i)=>[np-i*2,Math.random()*(i%37?2:40)]),a:Array.from({length:300},(_,i)=>[np+i*2,Math.random()*(i%41?2:45)])};
+    if(Math.random()<.5)onTrade(np,Math.random()<.04?6+Math.random()*8:.3+Math.random()*2,Math.random()<.5,Date.now());
+    if(Math.random()<.08)onLiq({q:2+Math.random()*4,ap:np,S:Math.random()<.5?'SELL':'BUY'});
+  },700);
+}
+
+/* ---------- أخبار وبيانات السوق ---------- */
+const M={fng:null,fund:null,oi:null,oiPrev:null,gain:[],lose:[],news:[],fi:0,p5:[],lastMove:0};
+async function j(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
+const FNG={'Extreme Fear':'الخوف الشديد','Fear':'الخوف','Neutral':'الحياد','Greed':'الطمع','Extreme Greed':'الطمع الشديد'};
+const NAMES={BTC:'البيتكوين',ETH:'الإيثريوم',BNB:'بي إن بي',SOL:'سولانا',XRP:'إكس آر بي',DOGE:'دوجكوين',ADA:'كاردانو',TON:'تون',LINK:'تشين لينك',TRX:'ترون',AVAX:'أفالانش',DOT:'بولكادوت',SHIB:'شيبا',LTC:'لايتكوين',BCH:'بيتكوين كاش',NEAR:'نير',UNI:'يونيسواب',APT:'أبتوس',SUI:'سوي',PEPE:'بيبي',WIF:'دوغ ويف هات',ARB:'أربيتروم',OP:'أوبتيميزم',ATOM:'كوزموس',FIL:'فايلكوين',ETC:'إيثريوم كلاسيك',HBAR:'هيديرا',ICP:'إنترنت كمبيوتر',INJ:'إنجكتيف',SEI:'سي',TIA:'سيليستيا',RENDER:'ريندر',FET:'فِتش',AAVE:'آفي',XLM:'ستيلار',ENA:'إثينا',ONDO:'أوندو',TAO:'بيتنسور',ZEC:'زي كاش',WLD:'وورلد كوين',BONK:'بونك',FLOKI:'فلوكي',TRUMP:'ترامب',JUP:'جوبيتر',PENGU:'بينغو',POL:'بوليغون',ALGO:'ألغوراند',VET:'في تشين',CRV:'كيرف',LDO:'ليدو',STX:'ستاكس',KAS:'كاسبا',HYPE:'هايبرليكويد',VIRTUAL:'فيرتشوال',JTO:'جيتو',PYTH:'بايث',GALA:'غالا',SAND:'ساندبوكس',MANA:'ديسنترالاند',AXS:'أكسي',EIGEN:'آيجن لاير',STRK:'ستارك نت',ZK:'زد كي سينك',BERA:'بيراتشين',S:'سونيك',XMR:'مونيرو'};
+async function loadMarket(){
+  try{const d=await j('https://api.alternative.me/fng/?limit=1');M.fng={v:+d.data[0].value,c:FNG[d.data[0].value_classification]||'الحياد'}}catch(e){}
+  try{const d=await j('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT');M.fund=+d.lastFundingRate*100}catch(e){}
+  try{const d=await j('https://fapi.binance.com/fapi/v1/openInterest?symbol=BTCUSDT');M.oiPrev=M.oi;M.oi=+d.openInterest}catch(e){}
+  try{const d=await j('https://api.binance.com/api/v3/ticker/24hr?type=MINI');
+    const u=d.filter(x=>/USDT$/.test(x.symbol)&&+x.quoteVolume>2e7).map(x=>({s:x.symbol.replace(/USDT$/,''),p:(x.lastPrice-x.openPrice)/x.openPrice*100})).filter(x=>NAMES[x.s]);
+    u.sort((a,b)=>b.p-a.p);M.gain=u.filter(x=>x.p>=1).slice(0,3);M.lose=u.filter(x=>x.p<=-1).reverse().slice(0,3)}catch(e){}
+}
+async function rss(url){
+  try{const d=await j('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(url));if(d.status==='ok'&&d.items&&d.items.length)return d.items.map(x=>({id:x.guid||x.link,t:x.title}))}catch(e){}
+  for(const px of['https://api.allorigins.win/raw?url=','https://api.codetabs.com/v1/proxy/?quest=']){
+    try{const r=await fetch(px+encodeURIComponent(url));if(!r.ok)continue;const x=new DOMParser().parseFromString(await r.text(),'text/xml');
+      const it=[...x.querySelectorAll('item')].map(i=>({id:(i.querySelector('guid')||i.querySelector('link')||{}).textContent,t:(i.querySelector('title')||{}).textContent}));if(it.length)return it}catch(e){}
+  }
+  return [];
+}
+const SRC=[['كوين ديسك','https://www.coindesk.com/arc/outboundfeeds/rss/?outputType=xml'],['ذا بلوك','https://www.theblock.co/rss.xml'],['كوين تلغراف','https://cointelegraph.com/rss']];
+let CMK=LS.get('kh_cmk');
+async function cmcNews(){
+  try{const d=await j('https://pro-api.coinmarketcap.com/trial-pro-api/v1/content/latest?limit=10&news_type=news&language=en');
+    return (d.data||[]).map(x=>({id:'cmc'+(x.id||x.title),t:x.title}))}catch(e){return []}
+}
+async function calEvents(){
+  if(!CMK)return [];
+  try{const r=await fetch('https://developers.coinmarketcal.com/v1/events?max=10',{headers:{'x-api-key':CMK,'Accept':'application/json'}});if(!r.ok)return [];
+    const d=await r.json();return (d.body||[]).map(e=>{const dt=new Date(e.date_event);const coin=(e.coins&&e.coins[0]&&e.coins[0].name)||'';
+      return {id:'cal'+e.id,t:(e.title&&(e.title.en||e.title))||'',pre:`حدثٌ قادم${coin?' لعملة '+coin:''}، بتاريخ ${dt.toLocaleDateString('ar',{day:'numeric',month:'long'})}: `}})}catch(e){return []}
+}
+async function loadNews(){
+  const all=[];
+  for(const [n,u] of SRC){const it=await rss(u);it.slice(0,8).forEach(x=>all.push({...x,src:n}))}
+  (await cmcNews()).forEach(x=>all.push({...x,src:'كوين ماركت كاب'}));
+  (await calEvents()).forEach(x=>all.push({...x,src:'كوين ماركت كال'}));
+  if(CPK){try{const d=await j('https://cryptopanic.com/api/developer/v2/posts/?auth_token='+encodeURIComponent(CPK)+'&public=true&kind=news');
+    (d.results||[]).slice(0,8).forEach(x=>all.push({id:'cp'+(x.id||x.title),t:x.title,src:'كريبتو بانيك'}))}catch(e){}}
+  for(const x of all){if(!x.t||M.news.some(y=>y.id===x.id))continue;
+    let t=x.t.trim();if(!/[؀-ۿ]/.test(t))t=await trTo(t,'ar');if(t)M.news.push({id:x.id,t:(x.pre||'')+t,src:x.src,said:0,at:Date.now()})}
+  M.news=M.news.slice(-120);renderNewsBar();
+}
+const pct=v=>Math.abs(v).toFixed(1).replace(/\.0$/,'');
+const big=v=>Math.abs(v)>=1;
+let NSI=0;
+function pickNews(){const srcs=[...new Set(M.news.map(x=>x.src))];if(!srcs.length)return null;
+  for(let k=0;k<srcs.length;k++){const sr=srcs[NSI++%srcs.length];const c=M.news.filter(x=>x.src===sr&&!x.said);if(c.length){const n=c[c.length-1];n.said=1;return n}}return null}
+const nextNews=()=>{const n=pickNews();return n?`نقلاً عن ${n.src}: ${n.t}`:null};
+const TALK=[
+  nextNews,
+  ()=>big(S.chg)?`يتداول البيتكوين الآن عند ${Math.round(S.price)} دولاراً، ${S.chg>0?'مرتفعاً':'منخفضاً'} بنسبة ${pct(S.chg)} في المئة خلال الساعات الأربع والعشرين الماضية.`:`يتداول البيتكوين الآن قرب ${Math.round(S.price)} دولاراً، في حركةٍ هادئةٍ دون تغيّرٍ كبير.`,
+  nextNews,
+  ()=>M.fng&&`يقف مؤشر الخوف والطمع اليوم عند ${M.fng.v} من مئة، أي في منطقة ${M.fng.c}.`,
+  ()=>{const f=FACTS[S.fi++%FACTS.length];return typeof f==='function'?f():f},
+  nextNews,
+  ()=>M.gain.length?`أبرز الرابحين خلال يومٍ على منصة باينانس: ${M.gain.map(x=>NAMES[x.s]+' بنسبة '+pct(x.p)+' في المئة').join('، ثم ')}.`:null,
+  ()=>M.fund==null?null:(M.fund<0?'معدل التمويل في العقود الآجلة للبيتكوين سالبٌ الآن، أي أن أصحاب مراكز البيع هم من يدفعون، وهذا يدل على تشاؤمٍ لدى المتداولين.':M.fund>0.03?'معدل التمويل في العقود الآجلة مرتفعٌ، أي أن المتداولين يُقبلون بقوةٍ على الشراء بالرافعة، وهذا قد يسبق تصحيحاً.':'معدل التمويل في العقود الآجلة ضمن مستواه الطبيعي، فلا إفراط في الشراء ولا في البيع.'),
+  nextNews,
+  ()=>M.lose.length?`وأبرز الخاسرين: ${M.lose.map(x=>NAMES[x.s]+' بنسبة '+pct(x.p)+' في المئة').join('، ثم ')}.`:null,
+  ()=>{const c=S.call;return c?`ما زال التحدي رقم ${c.n} قائماً: هل يبلغ السعر أولاً ${c.up} دولاراً، أم يهبط إلى ${c.dn}؟ اكتبوا توقعاتكم.`:null},
+  nextNews,
+  ()=>{const e=S.alts.ETH;return e&&big(e.p)?`الإيثريوم عند ${Math.round(e.c)} دولاراً، ${e.p>0?'مرتفعاً':'منخفضاً'} بنسبة ${pct(e.p)} في المئة.`:null},
+  ()=>{const G=S.alts.PAXG;return G&&(big(G.p)?`أونصة الذهب عند ${Math.round(G.c)} دولاراً، ${G.p>0?'مرتفعةً':'منخفضةً'} بنسبة ${pct(G.p)} في المئة خلال يوم.`:`أونصة الذهب مستقرةٌ قرب ${Math.round(G.c)} دولاراً.`)},
+  ()=>'مرحباً بكل من انضم إلينا الآن. تابعوا قناة كريبتو حسانية، واكتبوا أسئلتكم في التعليقات.',
+];
+function filler(){
+  if(talking||Q.length||Date.now()-S.lastSpeak<2000)return;
+  for(let k=0;k<TALK.length;k++){let t=null;try{t=TALK[M.fi++%TALK.length]()}catch(e){}if(t){say(t,0);return}}
+}
+function momentum(p){
+  const now=Date.now();M.p5.push([now,p]);while(M.p5.length&&now-M.p5[0][0]>60000)M.p5.shift();
+  const ch=(p-M.p5[0][1])/M.p5[0][1]*100;
+  if(S.started&&Math.abs(ch)>=0.2&&now-M.lastMove>90000){M.lastMove=now;
+    SFX.alert();sflash(ch>0?'up':'dn');S.bolt={t:performance.now(),up:ch>0};dirty=true;say(`انتبهوا: البيتكوين ${ch>0?'يقفز':'يهبط'} بسرعة، بنسبة ${pct(ch)} في المئة خلال دقيقةٍ واحدة، والسعر الآن ${Math.round(p)} دولاراً.`,2)}
+}
+
+/* ---------- مؤثرات صوتية وبصرية ---------- */
+let AC=null;function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC}
+function tone(f,t0,d,type,g){const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain(),t=c.currentTime+t0;o.type=type||'sine';o.frequency.setValueAtTime(f,t);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g||.2,t+.01);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function noise(t0,d,fr,g,q){const c=ac();if(!c)return;const n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);
+  const s=c.createBufferSource();s.buffer=b;const fl=c.createBiquadFilter();fl.type='bandpass';fl.frequency.value=fr;fl.Q.value=q||1;const v=c.createGain();v.gain.value=g;s.connect(fl).connect(v).connect(c.destination);s.start(c.currentTime+t0)}
+const SFX={
+  whale(){noise(0,1,450,.7,.6);tone(98,0,.9,'sine',.3);noise(.18,.7,1600,.3,1)},
+  bell(){tone(1320,0,1.2,'sine',.16);tone(1980,0,.8,'sine',.07);tone(1320,.28,1,'sine',.12)},
+  win(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.5,'triangle',.18));for(let i=0;i<16;i++)noise(.55+i*.07+Math.random()*.05,.08,2500,.3,.6)},
+  lose(){[392,330,262].forEach((f,i)=>tone(f,i*.18,.45,'sawtooth',.07))},
+  alert(){tone(880,0,.15,'square',.07);tone(880,.2,.15,'square',.07);tone(1175,.4,.3,'square',.07)},
+  news(){tone(660,0,.25,'sine',.15);tone(990,.15,.45,'sine',.15);tone(1320,.35,.5,'sine',.1)}
+};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function sflash(k){if(RM)return;const d=document.createElement('div');d.className='sfl '+k;document.body.appendChild(d);setTimeout(()=>d.remove(),1500)}
+function confetti(){if(RM)return;const c=$('cf'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const C=['#f2c14e','#2ee59d','#ff4d5e','#5aa9ff','#fff'],P=Array.from({length:150},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:Math.random()*6.28,vr:(Math.random()-.5)*.3,s:5+Math.random()*6,c:C[Math.floor(Math.random()*5)]}));
+  const t0=performance.now();(function f(t){x.clearRect(0,0,c.width,c.height);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}
+    if(t-t0<3500)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})(t0)}
+/* ---------- نشرة كل 15 دقيقة ---------- */
+const BUL={next:0};
+function sayMany(a){if(!S.started||ME)return;Q.unshift(...a.filter(Boolean));next()}
+function bulletin(){
+  SFX.news();greet();
+  const d=new Date(),hh=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  const n=pickNews()||M.news[M.news.length-1];
+  const g=M.gain[0];
+  const rows=[['البيتكوين','$'+fmt(S.price)+(big(S.chg)?' ('+(S.chg>0?'+':'−')+pct(S.chg)+'%)':'')],
+    M.fng?['الخوف والطمع',M.fng.v+' · '+M.fng.c]:null,
+    S.alts.PAXG?['الذهب (للأونصة)','$'+fmt(S.alts.PAXG.c)+(big(S.alts.PAXG.p)?' ('+(S.alts.PAXG.p>0?'+':'−')+pct(S.alts.PAXG.p)+'%)':'')]:null,
+    g?['أبرز الرابحين',NAMES[g.s]+' +'+pct(g.p)+'%']:null,
+    S.rec.t?['سجل التحديات',S.rec.h+' / '+S.rec.t]:null].filter(Boolean);
+  const b=$('bul');
+  b.innerHTML='<h4><span>نشرة كريبتو حسانية</span><span class="n">'+hh+'</span></h4>'+rows.map(r=>'<div class="row"><span>'+r[0]+'</span><b class="n"></b></div>').join('')+(n?'<div class="nw"></div>':'');
+  b.querySelectorAll('.row b').forEach((e,i)=>e.textContent=rows[i][1]);if(n)b.querySelector('.nw').textContent='📰 '+n.t;
+  b.classList.add('show');setTimeout(()=>b.classList.remove('show'),30000);
+  sayMany(['إليكم نشرة كريبتو حسانية.',
+    big(S.chg)?`البيتكوين عند ${Math.round(S.price)} دولاراً، ${S.chg>0?'مرتفعاً':'منخفضاً'} بنسبة ${pct(S.chg)} في المئة خلال يوم.`:`البيتكوين عند ${Math.round(S.price)} دولاراً، دون تغيّرٍ كبيرٍ خلال يوم.`,
+    M.fng&&`مؤشر الخوف والطمع عند ${M.fng.v}، في منطقة ${M.fng.c}.`,
+    g&&`وأبرز الرابحين ${NAMES[g.s]} بنسبة ${pct(g.p)} في المئة.`,
+    n&&`وأهم الأخبار، نقلاً عن ${n.src}: ${n.t}`,
+    S.rec.t&&`وسجل تحدياتنا حتى الآن: ${S.rec.h} إصابة من ${S.rec.t}.`]);
+}
+
+/* ---------- مصطلح كريبتو + تحية حسانية ---------- */
+const TERMS=[
+ ['البلوكشين','سجلٌّ رقميٌّ موزَّع تُحفظ فيه المعاملات في كتلٍ مترابطة، ولا يمكن تعديلها بعد تأكيدها.'],
+ ['المحفظة الباردة','محفظةٌ غير متصلةٍ بالإنترنت، تحفظ مفاتيحك الخاصة بعيداً عن الاختراق.'],
+ ['المفتاح الخاص','رمزٌ سريٌّ يثبت ملكيتك للعملات؛ ومن يملكه يتحكم في أموالك.'],
+ ['التنصيف','حدثٌ يقع كل أربع سنواتٍ تقريباً، تنخفض فيه مكافأة تعدين البيتكوين إلى النصف.'],
+ ['التصفية','إغلاق المنصة مركزَ متداولٍ بالرافعة إجبارياً، لأن خسارته استهلكت الهامش المودَع.'],
+ ['الرافعة المالية','اقتراضٌ من المنصة لتكبير حجم الصفقة، فتتضاعف الأرباح والخسائر معاً.'],
+ ['العملة المستقرة','عملةٌ رقميةٌ مربوطةٌ بقيمة أصلٍ ثابت كالدولار، ومن أشهرها تيثر.'],
+ ['القيمة السوقية','سعر العملة مضروباً في عدد الوحدات المتداولة منها.'],
+ ['السيولة','سهولة شراء الأصل أو بيعه دون أن يتأثر سعره كثيراً.'],
+ ['العقود الآجلة الدائمة','عقودٌ تتيح المضاربة على السعر دون تاريخ انتهاء، ويضبطها معدل التمويل.'],
+ ['معدل التمويل','دفعةٌ دوريةٌ بين أصحاب مراكز الشراء والبيع في العقود الدائمة، لتقريب سعرها من السعر الفوري.'],
+ ['الحوت','شخصٌ أو جهةٌ تملك كميةً كبيرةً من العملة، وقد تحرّك صفقاتُها السوق.'],
+ ['وقف الخسارة','أمرٌ يغلق صفقتك تلقائياً عند سعرٍ تحدده مسبقاً، ليحدّ من خسارتك.'],
+ ['التعدين','عملية تأكيد المعاملات وإضافة الكتل إلى البلوكشين مقابل مكافأة.'],
+ ['إثبات الحصة','آليةٌ يؤكد فيها المشاركون المعاملات بقدر ما يحتجزونه من عملات، بدلاً من التعدين.'],
+ ['الساتوشي','أصغر وحدةٍ في البيتكوين، وتساوي جزءاً من مئة مليون من البيتكوين.'],
+ ['صناديق المؤشرات المتداولة','صناديق تُتداول في البورصة، وتتيح الاستثمار في البيتكوين دون امتلاكه مباشرة.'],
+ ['العقد الذكي','برنامجٌ على البلوكشين ينفّذ شروط الاتفاق تلقائياً عند تحققها.'],
+ ['الدعم والمقاومة','مستوياتٌ سعريةٌ يتوقف عندها الهبوط غالباً وهو الدعم، أو يتوقف عندها الصعود وهي المقاومة.'],
+ ['عبارة الاسترداد','كلماتٌ تُعيد بها محفظتك، ولا ينبغي أن تشاركها مع أي أحد.'],
+ ['الحوسبة الكمّية','نوعٌ جديدٌ من الحوسبة قد يهدد مستقبلاً تشفير العناوين التي كُشف مفتاحها العام.'],
+];
+const TERM={next:0,i:Math.floor(Date.now()/864e5)%TERMS.length};
+function showTerm(){
+  const [t,d]=TERMS[TERM.i++%TERMS.length];SFX.news();
+  const b=$('bul');b.innerHTML='<h4><span>مصطلح كريبتو</span><span>📘</span></h4><div class="term"></div><div class="nw def"></div>';
+  b.querySelector('.term').textContent=t;b.querySelector('.def').textContent=d;
+  b.classList.add('show');setTimeout(()=>b.classList.remove('show'),25000);
+  sayMany([`فقرة مصطلح كريبتو. مصطلحنا: ${t}.`,`${t}: ${d}`]);
+}
+function greet(){if(!S.started)return;const g=$('greet');g.classList.remove('show');void g.offsetWidth;g.classList.add('show')}
+
+/* ---------- شريط الأخبار والحالة والسيولة ---------- */
+const FLOW=[];
+function renderNewsBar(){const it=M.news.slice(-10).reverse();if(!it.length)return;const sp=$('nws');const t=it.map(x=>x.src+': '+x.t).join('   ◆   ');if(NB.x>NB.cw-20||!NB.started)sp.textContent=t;else NB.pending=t}
+function renderStatus(){
+  $('mk').textContent=S.chg>=1?'صاعدة':S.chg<=-1?'هابطة':'متذبذبة';$('mk').style.color=S.chg>=1?'var(--up)':S.chg<=-1?'var(--dn)':'var(--gd)';
+  if(M.fng)$('fg').textContent=M.fng.v+' · '+M.fng.c;
+  if(M.oi&&S.price)$('oi').textContent='$'+(M.oi*S.price/1e9).toFixed(2)+'B';
+  const now=Date.now();while(FLOW.length&&now-FLOW[0][0]>300000)FLOW.shift();
+  let bu=0,se=0;for(const f of FLOW)f[2]?bu+=f[1]:se+=f[1];const pb=bu+se?Math.round(bu/(bu+se)*100):50;
+  $('fb').style.width=pb+'%';$('fbt').innerHTML='شراء <span class="n">'+pb+'%</span>';$('fst').innerHTML='بيع <span class="n">'+(100-pb)+'%</span> · 5 د';
+}
+setInterval(renderStatus,2000);
+async function loadDepth(){
+  for(const hst of['https://api.binance.com','https://data-api.binance.vision']){
+    try{const d=await j(hst+'/api/v3/depth?symbol=BTCUSDT&limit=1000');S.deep={b:d.bids.map(x=>[+x[0],+x[1]]),a:d.asks.map(x=>[+x[0],+x[1]])};dirty=true;return}catch(e){}
+  }
+}
+
+/* ---------- كاميرا المقدّم ---------- */
+let ME=false;
+async function startCam(){
+  const box=$('cam');
+  try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:960}},audio:false});
+    $('cv2').srcObject=st;box.classList.add('on');
+  }catch(e){$('sb').textContent='تعذّر تشغيل الكاميرا. اسمح لـ Chrome باستعمال الكاميرا ثم أعد المحاولة.';return}
+  try{const sp=JSON.parse(LS.get('kh_campos')||'null');if(sp){box.style.left=sp.x+'px';box.style.top=sp.y+'px'}}catch(e){}
+  let dx=0,dy=0,drag=false,moved=false;
+  box.addEventListener('pointerdown',e=>{drag=true;moved=false;dx=e.clientX-box.offsetLeft;dy=e.clientY-box.offsetTop;box.setPointerCapture(e.pointerId)});
+  box.addEventListener('pointermove',e=>{if(!drag)return;const x=Math.max(0,Math.min(innerWidth-box.offsetWidth,e.clientX-dx)),y=Math.max(0,Math.min(innerHeight-box.offsetHeight,e.clientY-dy));
+    if(Math.abs(x-box.offsetLeft)+Math.abs(y-box.offsetTop)>3)moved=true;box.style.left=x+'px';box.style.top=y+'px'});
+  box.addEventListener('pointerup',()=>{drag=false;if(moved){LS.set('kh_campos',JSON.stringify({x:box.offsetLeft,y:box.offsetTop}));return}
+    ME=!ME;box.classList.toggle('me',ME);
+    if(ME){Q.length=0;tok++;talking=false;try{au.pause();speechSynthesis.cancel()}catch(e){}document.body.classList.remove('talk','frtalk');$('sb').textContent='🎙 ديدي العيساوي يتحدث الآن…'}
+    else{S.lastSpeak=0}});
+}
+
+/* شريط الأخبار: يتحرك من اليسار إلى اليمين فيظهر أول الجملة أولاً */
+const NB={x:0,cw:0,started:false,pending:null,last:0,speed:38};
+function nbLoop(t){const sp=$('nws'),wrap=$('nbw');const dt=NB.last?Math.min(.1,(t-NB.last)/1000):0;NB.last=t;
+  NB.cw=wrap.clientWidth;const sw=sp.offsetWidth;
+  if(!NB.started){NB.x=-sw;NB.started=true}
+  NB.x+=NB.speed*dt;
+  if(NB.x>NB.cw){if(NB.pending){sp.textContent=NB.pending;NB.pending=null}NB.x=-sp.offsetWidth}
+  sp.style.transform='translateX('+NB.x.toFixed(1)+'px)';requestAnimationFrame(nbLoop)}
+requestAnimationFrame(nbLoop);
+
+/* ---------- بطاقات الإيثريوم وسولانا ---------- */
+const MINI={ETH:{k:[],hot:0,name:'الإيثريوم'},SOL:{k:[],hot:0,name:'سولانا'}};
+function miniK(sym,k){const m=MINI[sym],L=m.k.at(-1);if(L&&L.t===k.t)m.k[m.k.length-1]=k;else{m.k.push(k);if(m.k.length>60)m.k.shift()}
+  const c=m.k,n=c.length;if(n>3){const ch=(c[n-1].c-c[Math.max(0,n-3)].c)/c[Math.max(0,n-3)].c*100;
+    if(Math.abs(ch)>=0.5&&Date.now()-m.hot>180000){m.hot=Date.now();const el=$('mc-'+sym);el.classList.add('hot');setTimeout(()=>el.classList.remove('hot'),6000);
+      SFX.alert();say(`تنبيه: ${m.name} ${ch>0?'يرتفع':'يهبط'} بسرعة، بنسبة ${pct(ch)} في المئة خلال دقيقتين.`,2)}}}
+function drawMini(){for(const sym of['ETH','SOL']){const m=MINI[sym],el=$('mc-'+sym),a=S.alts[sym];
+  if(a){el.querySelector('.pr2').textContent='$'+(a.c<10?a.c.toFixed(3):fmt(a.c,a.c<1000?2:1));const ch=el.querySelector('.ch2');ch.textContent=(a.p>=0?'+':'')+a.p.toFixed(2)+'%';ch.style.color=a.p>=0?'var(--up)':'var(--dn)'}
+  const cv3=el.querySelector('canvas'),w=cv3.clientWidth,h=cv3.clientHeight,r=devicePixelRatio||1;if(!w||m.k.length<2)continue;
+  cv3.width=w*r;cv3.height=h*r;const g=cv3.getContext('2d');g.setTransform(r,0,0,r,0,0);
+  const v=m.k.map(x=>x.c),lo=Math.min(...v),hi=Math.max(...v),up=v.at(-1)>=v[0],col=up?'#2ee59d':'#ff4d6d';
+  g.beginPath();v.forEach((y,i)=>{const X=i/(v.length-1)*w,Y=h-2-(y-lo)/((hi-lo)||1)*(h-4);i?g.lineTo(X,Y):g.moveTo(X,Y)});
+  g.strokeStyle=col;g.lineWidth=1.8;g.shadowColor=col;g.shadowBlur=6;g.stroke();g.shadowBlur=0;g.lineTo(w,h);g.lineTo(0,h);g.closePath();g.fillStyle=up?'rgba(46,229,157,.12)':'rgba(255,77,109,.12)';g.fill()}}
+setInterval(drawMini,2000);
+async function loadMiniK(){for(const sym of['ETH','SOL'])for(const hst of['https://api.binance.com','https://data-api.binance.vision']){
+  try{const a=await j(hst+'/api/v3/klines?symbol='+sym+'USDT&interval=1m&limit=60');MINI[sym].k=a.map(k=>({t:k[0],c:+k[4]}));break}catch(e){}}drawMini()}
+
+/* ---------- البدء ---------- */
+if(DEMO)demo();else{loadK();spot();fut();loadMiniK();loadDepth();setInterval(loadDepth,10000)}
+$('key').value=KEY;$('azk').value=AZK;$('azr').value=AZR;$('cpk').value=CPK;$('cmk').value=CMK;$('frc').checked=!!LS.get('kh_fr');$('camc').checked=!!LS.get('kh_cam');loadMarket();loadNews();setInterval(loadMarket,5*60000);setInterval(loadNews,10*60000);
+$('go').addEventListener('click',async()=>{
+  if($('camc').checked)startCam();LS.set('kh_cam',$('camc').checked?'1':'');engine=$('eng').value;const k=$('key').value.trim();if(k){KEY=k;LS.set('kh_key',k)}const az=$('azk').value.trim();if(az){AZK=az;LS.set('kh_azk',az)}const ar2=$('azr').value.trim();if(ar2){AZR=ar2;LS.set('kh_azr',ar2)}const c3=$('cmk').value.trim();if(c3){CMK=c3;LS.set('kh_cmk',c3)}const c2=$('cpk').value.trim();if(c2){CPK=c2;LS.set('kh_cpk',c2)}FR=$('frc').checked;LS.set('kh_fr',FR?'1':'');document.body.classList.toggle('fr-on',FR);pickVoice();loadNews();S.started=true;S.t0=Date.now();$('ov').style.display='none';
+  try{await document.documentElement.requestFullscreen()}catch(e){}
+  try{if(navigator.wakeLock){let wl=await navigator.wakeLock.request('screen');document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible')try{wl=await navigator.wakeLock.request('screen')}catch(e){}})}}catch(e){}
+  try{speechSynthesis.cancel()}catch(e){}
+  say('أهلاً وسهلاً بكم في البث المباشر لقناة كريبتو حسانية. معكم حكيم، نتابع معاً سوق البيتكوين لحظةً بلحظة. تذكّروا أن هذا محتوى تعليمي، وليس نصيحةً مالية.',2);
+  setTimeout(newCall,9000);
+  try{ac()&&AC.resume()}catch(e){}BUL.next=Date.now()+5*60000;TERM.next=Date.now()+12*60000;setTimeout(greet,600);
+});
+}
+</script>
+</body>
+</html>
