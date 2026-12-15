@@ -12,7 +12,7 @@
 *{box-sizing:border-box;min-width:0;margin:0}
 html,body{height:100%;background:radial-gradient(ellipse at 50% 0%,#1c0d3a 0%,var(--bg) 60%);color:var(--ink);font:15px/1.45 Cairo,Tahoma,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
 .n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
-.app{height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto auto;gap:6px;padding:max(8px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom))}
+.app{height:100dvh;overflow:hidden;display:grid;grid-template-rows:auto auto minmax(30vh,1fr) auto auto auto auto auto;gap:6px;padding:max(8px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom))}
 .box{background:var(--pn);border:1px solid var(--ln);border-radius:12px;box-shadow:0 0 14px rgba(168,85,247,.12),inset 0 0 0 1px rgba(168,85,247,.06)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -86,7 +86,7 @@ html,body{height:100%;background:radial-gradient(ellipse at 50% 0%,#1c0d3a 0%,va
 
 <style>
 .host{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;padding:6px 10px}
-.host svg{height:132px;width:auto;display:block;animation:bob 3s ease-in-out infinite}.host .ln{display:none;height:124px;animation-delay:-1.5s}.fr-on .host .ln{display:block}.fr-on .host{grid-template-columns:auto 1fr auto}
+.host svg{height:112px;width:auto;display:block;animation:bob 3s ease-in-out infinite}.host .ln{display:none;height:104px;animation-delay:-1.5s}.fr-on .host .ln{display:block}.fr-on .host{grid-template-columns:auto 1fr auto}
 .mouth2{transform-box:fill-box;transform-origin:center}.frtalk .mouth2{animation:tk .16s infinite alternate}
 @keyframes bob{50%{transform:translateY(-4px)}}
 .mouth{transform-box:fill-box;transform-origin:center}
@@ -158,6 +158,19 @@ html,body{height:100%;background:radial-gradient(ellipse at 50% 0%,#1c0d3a 0%,va
 .liq{grid-column:1/-1;display:flex;gap:10px;align-items:center}
 .liq span{flex:1}
 </style>
+<style>
+.cz{display:none;min-height:200px;border:2px dashed var(--neon);border-radius:12px;background:rgba(168,85,247,.06);position:relative}
+.cz span{position:absolute;top:6px;right:10px;font-size:13px;font-weight:800;color:var(--neon)}
+.czon .cz{display:block}.czon .grid{display:none}
+.czon .cz{min-height:150px}
+.czon .host svg{height:92px}.czon .host .ln{height:86px}
+.czon .bub p#sb{-webkit-line-clamp:4}
+.czon .stt{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+.czon .call{padding:4px 10px}.czon .call .res{display:none}
+.czon .mc canvas{height:20px}.czon .mc{padding:4px 10px}
+.czon .disc{display:none}
+</style>
+<section class="cz" id="cz"><span>💬 تعليقاتكم</span></section>
 <section class="grid">
   <div class="box"><h3>جدران الأوامر</h3><div id="wl"></div><div class="imb"><div id="ib" style="background:var(--up);width:50%"></div><div style="background:var(--dn);flex:1"></div></div><div class="r"><span id="ibt">الشراء 50%</span><span id="ist">البيع 50%</span></div></div>
   <div class="box"><h3>الصفقات الكبيرة</h3><div class="imb"><div id="fb" style="background:var(--up);width:50%"></div><div style="background:var(--dn);flex:1"></div></div><div class="r" style="font-size:11.5px"><span id="fbt">شراء 50%</span><span id="fst">بيع 50% · 5 د</span></div><div id="tr"></div></div>
@@ -232,6 +245,7 @@ html,body{height:100%;background:radial-gradient(ellipse at 50% 0%,#1c0d3a 0%,va
   <label class="vsel">مفتاح CryptoPanic: <input id="cpk" type="password" placeholder="اختياري" autocomplete="off"></label>
   <label class="vsel"><input id="frc" type="checkbox"> ترجمة فرنسية (Lina)</label>
   <label class="vsel"><input id="camc" type="checkbox"> إظهار كاميرا وجهي في البث</label>
+  <label class="vsel"><input id="czc" type="checkbox"> تخصيص مكان لنافذة تعليقات تيك توك</label>
   <button id="go">ابدأ البث</button>
 </div>
 
@@ -748,9 +762,9 @@ requestAnimationFrame(nbLoop);
 
 /* ---------- البدء ---------- */
 if(DEMO)demo();else{loadK();spot();fut();loadDepth();setInterval(loadDepth,10000)}
-$('key').value=KEY;$('azk').value=AZK;$('azr').value=AZR;$('cpk').value=CPK;$('cmk').value=CMK;$('frc').checked=!!LS.get('kh_fr');$('camc').checked=!!LS.get('kh_cam');loadMarket();loadNews();setInterval(loadMarket,5*60000);setInterval(loadNews,10*60000);
+$('key').value=KEY;$('azk').value=AZK;$('azr').value=AZR;$('cpk').value=CPK;$('cmk').value=CMK;$('frc').checked=!!LS.get('kh_fr');$('camc').checked=!!LS.get('kh_cam');$('czc').checked=!!LS.get('kh_cz');loadMarket();loadNews();setInterval(loadMarket,5*60000);setInterval(loadNews,10*60000);
 $('go').addEventListener('click',async()=>{
-  if($('camc').checked)startCam();LS.set('kh_cam',$('camc').checked?'1':'');engine=$('eng').value;const k=$('key').value.trim();if(k){KEY=k;LS.set('kh_key',k)}const az=$('azk').value.trim();if(az){AZK=az;LS.set('kh_azk',az)}const ar2=$('azr').value.trim();if(ar2){AZR=ar2;LS.set('kh_azr',ar2)}const c3=$('cmk').value.trim();if(c3){CMK=c3;LS.set('kh_cmk',c3)}const c2=$('cpk').value.trim();if(c2){CPK=c2;LS.set('kh_cpk',c2)}FR=$('frc').checked;LS.set('kh_fr',FR?'1':'');document.body.classList.toggle('fr-on',FR);pickVoice();loadNews();S.started=true;S.t0=Date.now();$('ov').style.display='none';
+  document.body.classList.toggle('czon',$('czc').checked);LS.set('kh_cz',$('czc').checked?'1':'');if($('camc').checked)startCam();LS.set('kh_cam',$('camc').checked?'1':'');engine=$('eng').value;const k=$('key').value.trim();if(k){KEY=k;LS.set('kh_key',k)}const az=$('azk').value.trim();if(az){AZK=az;LS.set('kh_azk',az)}const ar2=$('azr').value.trim();if(ar2){AZR=ar2;LS.set('kh_azr',ar2)}const c3=$('cmk').value.trim();if(c3){CMK=c3;LS.set('kh_cmk',c3)}const c2=$('cpk').value.trim();if(c2){CPK=c2;LS.set('kh_cpk',c2)}FR=$('frc').checked;LS.set('kh_fr',FR?'1':'');document.body.classList.toggle('fr-on',FR);pickVoice();loadNews();S.started=true;S.t0=Date.now();$('ov').style.display='none';
   try{await document.documentElement.requestFullscreen()}catch(e){}
   try{if(navigator.wakeLock){let wl=await navigator.wakeLock.request('screen');document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible')try{wl=await navigator.wakeLock.request('screen')}catch(e){}})}}catch(e){}
   try{speechSynthesis.cancel()}catch(e){}
